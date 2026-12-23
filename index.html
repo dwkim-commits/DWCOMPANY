@@ -71,7 +71,7 @@
   if (Date.now() - run > 36 * 36e5) warns.unshift('수집한 지 하루 반이 넘었어요. 최신 소식이 아직 반영되지 않았을 수 있어요.');
   if (warns.length) $('warn').innerHTML = `<section class="warn">${warns.map(esc).join('<br>')}</section>`;
 
-  const video = (v) => `<div class="row ${v.isNew ? 'new' : ''}">
+  const video = (v) => `<div class="row ${v.isNew ? 'new' : ''}"><a href="${url(v.url)}" ${ext}><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc((v.url.match(/(?:v=|shorts\/)([\w-]+)/) || [])[1])}/mqdefault.jpg"></a>
     <div><a href="${url(v.url)}" ${ext}>${v.isNew ? '<span class="badge">NEW</span>' : ''}<span class="t">${esc(v.title)}</span></a><div class="meta">${esc(v.channel)} · ${day(v.date)} · 조회 ${Number(v.views).toLocaleString()} · YouTube</div></div></div>`;
   const news = (n) => `<div class="row ${n.isNew ? 'new' : ''}"><div><a href="${url(n.url)}" ${ext}>${n.isNew ? '<span class="badge">NEW</span>' : ''}<span class="t">${esc(n.title)}</span></a>
     <div class="meta">${day(n.date)} · ${esc(n.source)}${n.naver ? ` · <a href="${url(n.naver)}" ${ext}>네이버뉴스</a>` : ''}${n.more.length ? ` · 비슷한 기사 ${n.more.length}건: ${n.more.slice(0, 4).map((m) => `<a href="${url(m.url)}" ${ext}>${esc(m.source)}</a>`).join(', ')}` : ''}</div></div></div>`;
