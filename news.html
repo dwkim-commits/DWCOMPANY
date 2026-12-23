@@ -21,7 +21,15 @@
   .bar button.on { border-color:var(--orange); color:var(--accent); background:#fdf1ec; font-weight:600; }
   section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
   h2 { font-size:14px; margin:0 0 8px; color:var(--accent); }
-  h3 { font-size:13px; margin:12px 0 4px; color:var(--mute); font-weight:600; }
+  .split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
+  .src { border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .src h3 { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0; padding:8px 12px; font-size:14px; color:#fff; }
+  .src h3 small { font-size:11px; font-weight:400; opacity:.9; }
+  .src .body { padding:4px 12px 10px; }
+  .src.yt { border-color:#f0b9b6; } .src.yt h3 { background:#c4302b; }
+  .src.nv { border-color:#a9dcbc; } .src.nv h3 { background:#0a7d3b; }
+  .row > div { min-width:0; overflow-wrap:anywhere; }
+  @media (max-width:800px) { .split { grid-template-columns:minmax(0,1fr); } }
   .note { color:var(--mute); font-size:12px; line-height:1.5; margin:0 0 6px; }
   .row { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); align-items:flex-start; }
   .row:last-child { border-bottom:0; }
@@ -90,9 +98,13 @@
     const shown = open.has(key) ? items : items.slice(0, limit);
     return shown.map(draw).join('') + (items.length > shown.length ? `<button class="more" data-more="${key}">${items.length - shown.length}건 더 보기</button>` : '');
   }
-  const block = (c, limit) => `<section><h2>■ ${esc(c.name)} <span class="tag">새 소식 ${newCount(c.id)}</span></h2>
-    <h3>▶ 유튜브 영상 ${inCat(D.videos, c.id).length}</h3>${list(inCat(D.videos, c.id), video, 'v-' + c.id, limit, '수집 대상 채널에서 이 분야 제목의 영상이 아직 없어요.')}
-    <h3>📰 네이버뉴스 출시 소식 ${inCat(D.news, c.id).length}</h3>${list(inCat(D.news, c.id), news, 'n-' + c.id, limit, '기간 안에 출시 소식이 없어요.')}</section>`;
+  // 영상 순서: NEW 를 맨 위(최신순)에 두고, 나머지는 조회수 많은 순
+  const byViews = (a) => [...a].sort((x, y) => (y.isNew - x.isNew) || (x.isNew ? y.date.localeCompare(x.date) : y.views - x.views));
+  const panel = (cls, name, how, n, html) => `<div class="src ${cls}"><h3><span>${name} ${n}</span><small>${how}</small></h3><div class="body">${html}</div></div>`;
+  const block = (c, limit) => { const v = byViews(inCat(D.videos, c.id)), n = inCat(D.news, c.id);
+    return `<section><h2>■ ${esc(c.name)} <span class="tag">새 소식 ${newCount(c.id)}</span></h2><div class="split">
+    ${panel('yt', '▶ 유튜브 영상', 'NEW 먼저 · 조회수순', v.length, list(v, video, 'v-' + c.id, limit, '수집 대상 채널에서 이 분야 제목의 영상이 아직 없어요.'))}
+    ${panel('nv', 'N 네이버뉴스 출시 소식', '최신순', n.length, list(n, news, 'n-' + c.id, limit, '기간 안에 출시 소식이 없어요.'))}</div></section>`; };
 
   function channelsHtml() {
     const rows = D.channels.map((c) => `<tr><td>${esc(c.name)}</td><td>${c.subscribers == null ? '<span class="tag">확인 필요</span>' : (c.subscribers / 1e4).toLocaleString() + '만'}</td><td>${esc(c.checkedAt || '-')}</td><td>${c.status === '확인' ? '확인' : '<span class="badge">확인 필요</span>'}</td><td>${c.active ? '수집 중' : '제외'}</td><td>${esc(c.added)}</td><td class="wrapc">${esc(c.note)}</td></tr>`).join('');
@@ -106,7 +118,7 @@
     if (tab === 'channels') { $('root').innerHTML = channelsHtml(); return; }
     if (tab !== 'all') { $('root').innerHTML = block(cats.find((c) => c.id === tab), 30); return; }
     const kpi = cats.map((c) => `<button data-t="${c.id}"><span>${esc(c.name)}</span><b>새 소식 ${newCount(c.id)}</b><span>영상 ${D.videos.filter((v) => v.cats.includes(c.id)).length} · 출시 ${D.news.filter((n) => n.cats.includes(c.id)).length}</span></button>`).join('');
-    const other = D.videos.filter((v) => !v.cats.length && (!onlyNew || v.isNew));
+    const other = byViews(D.videos.filter((v) => !v.cats.length && (!onlyNew || v.isNew)));
     $('root').innerHTML = `<div class="kpi">${kpi}</div>` + cats.map((c) => block(c, 5)).join('');
   }
   document.addEventListener('click', (e) => {
