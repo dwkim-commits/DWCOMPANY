@@ -9,7 +9,7 @@
   :root { --bg:#f6f4ef; --panel:#ffffff; --ink:#1f2330; --mute:#6b7280; --orange:#d97757; --line:#e4e0d8; --up:#0f7a3d; --down:#c2410c; --accent:#b4532e; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif; }
-  .wrap { max-width:1100px; margin:0 auto; padding:20px 16px 48px; }
+  .wrap { max-width:1280px; margin:0 auto; padding:20px 16px 48px; }
   h1 { font-size:20px; margin:0 0 4px; } .sub { color:var(--mute); font-size:13px; margin-bottom:14px; }
   a.back { color:var(--accent); font-size:13px; text-decoration:none; }
   .tabs, .chips { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
@@ -42,10 +42,13 @@
   .owntag { display:inline-block; font-size:10px; padding:0 6px; border-radius:3px; background:var(--orange); color:#fff; font-weight:600; vertical-align:middle; }
   .empty { color:var(--mute); text-align:center; padding:18px; white-space:normal; }
   /* 종합: 카테고리 구분 + 말풍선 카드 */
-  .cat { border-radius:12px; margin-bottom:18px; background:var(--panel); border:1px solid var(--line); overflow:hidden; }
+  .cat { border-radius:12px; margin-bottom:0; background:var(--panel); border:1px solid var(--line); overflow:hidden; }
   .cat-h { display:flex; align-items:center; gap:10px; padding:11px 16px; color:#fff; background:var(--c); }
-  .cat-h .ico { font-size:22px; line-height:1; } .cat-h b { font-size:16px; } .cat-h span.n { margin-left:auto; font-size:12px; opacity:.9; background:rgba(255,255,255,.22); border-radius:99px; padding:2px 10px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; padding:14px; background:color-mix(in srgb,var(--c) 6%,#fff); }
+  .cat-h .ico { font-size:22px; line-height:1; } .cat-h b { font-size:16px; white-space:nowrap; } .cat-h span.n { margin-left:auto; white-space:nowrap; font-size:12px; opacity:.9; background:rgba(255,255,255,.22); border-radius:99px; padding:2px 10px; }
+  .cols { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; align-items:start; }
+  @media (max-width:1000px) { .cols { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:560px) { .cols { grid-template-columns:1fr; } }
+  .grid { display:flex; flex-direction:column; gap:10px; padding:10px; background:color-mix(in srgb,var(--c) 6%,#fff); }
   .card { background:#fff; border:1px solid var(--line); border-top:3px solid var(--c); border-radius:12px; padding:12px 12px 8px; cursor:pointer; transition:box-shadow .15s, transform .15s; }
   .card:hover { box-shadow:0 4px 14px rgba(0,0,0,.10); transform:translateY(-2px); }
   .card-t { display:flex; align-items:center; gap:8px; font-weight:700; font-size:15px; margin-bottom:8px; }
@@ -57,7 +60,7 @@
   .bub { position:relative; flex:1; min-width:0; background:var(--bb,#f3f0e9); border-radius:4px 14px 14px 14px; padding:6px 11px; font-size:13px; line-height:1.4; }
   .bub::before { content:""; position:absolute; left:-7px; top:9px; border:7px solid transparent; border-left:0; border-right-color:var(--bb,#f3f0e9); }
   .bub small { display:block; font-size:11px; font-weight:700; color:var(--bt,var(--mute)); margin-bottom:1px; }
-  .bub b { font-size:13.5px; } .bub .vol { color:var(--mute); font-size:12px; margin-left:4px; }
+  .bub b { font-size:13.5px; } .bub .vol { white-space:nowrap; color:var(--mute); font-size:12px; margin-left:4px; }
   .bub.first { --bb:#fff4e6; --bt:#b4532e; } .bub.rise { --bb:#e8f6ee; --bt:#0f7a3d; } .bub.fall { --bb:#fdece4; --bt:#c2410c; } .bub.mine { --bb:#ffe3cc; --bt:#b4532e; } .bub.none { --bb:#f4f4f2; }
   .legend { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; font-size:12px; color:var(--mute); align-items:center; }
   .legend i { font-style:normal; padding:2px 9px; border-radius:99px; }
@@ -168,7 +171,7 @@
           weak ? say('none', 'ℹ️ 검색량이 적어요', null, '', '').replace('해당하는 키워드가 없어요', '월간 검색수가 10 미만이라 순위·비교가 어려워요') : say('first', '🥇 월간 검색 1위', top1.k, `${t1v.t.toLocaleString()}회`) + say('rise', '🔺 클릭 가장 오른 키워드', best && best.c > 0 ? best.k : null, best && pct(best.c)) + say('fall', '🔻 클릭 가장 내린 키워드', worst && worst.c < 0 ? worst.k : null, worst && pct(worst.c))}${own}</div>`); }
       move = Object.entries(D.teams).filter(([id]) => byTeam[id]).map(([id, t]) => { const [c, ic] = TC[id] || ['#888', '📦'];
         return `<div class="cat" style="--c:${c}"><div class="cat-h"><span class="ico">${ic}</span><b>${esc(t.name.replace(/트렌드$/, ''))}</b><span class="n">${byTeam[id].length}개 품목</span></div><div class="grid">${byTeam[id].join('')}</div></div>`; }).join('');
-      move = `<div class="legend"><i style="background:#fff4e6;color:#b4532e">🥇 월간 검색수 1위 (PC+모바일 30일)</i><i style="background:#e8f6ee;color:#0f7a3d">🔺 쇼핑 클릭 증가 (최근 4주 vs 직전 4주)</i><i style="background:#fdece4;color:#c2410c">🔻 쇼핑 클릭 감소</i>${PUB ? '' : '<i style="background:#ffe3cc;color:#b4532e">⭐ 자사 브랜드</i>'}<span>카드를 누르면 품목 상세로 이동해요</span></div>` + move;
+      move = `<div class="legend"><i style="background:#fff4e6;color:#b4532e">🥇 월간 검색수 1위 (PC+모바일 30일)</i><i style="background:#e8f6ee;color:#0f7a3d">🔺 쇼핑 클릭 증가 (최근 4주 vs 직전 4주)</i><i style="background:#fdece4;color:#c2410c">🔻 쇼핑 클릭 감소</i>${PUB ? '' : '<i style="background:#ffe3cc;color:#b4532e">⭐ 자사 브랜드</i>'}<span>카드를 누르면 품목 상세로 이동해요</span></div><div class="cols">` + move + '</div>';
     }
     const links = (D.links || []).map((l) => `<tr><th>${esc(l.dept)}</th><td class="wrapc">${esc(l.gives)}</td><td class="wrapc">${esc(l.sends)}</td><td class="wrapc">${esc(l.status)}</td></tr>`).join('');
     if (PUB) return move || '<section class="dim">트렌드 데이터가 없어요.</section>';
