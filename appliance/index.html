@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>생활가전 신제품 브리핑</title>
+<meta name="claude:search" content="생활가전 신제품 주간 브리핑 대시보드. 품목 탭별로 후보제품, 진행현황, 고려사항을 보고 메모를 남긴다.">
 <style>
   /* design-dashboard.html 과 같은 JMW 컬러 토큰 */
   :root { --bg:#eeeef0; --panel:#ffffff; --tint:#f6f6f7; --ink:#2e1525; --mute:#66606a; --plum:#460a32; --mag:#8f2482; --line:#dedde1; --bad:#8c1238; --bad-bg:#fbd9df; }
@@ -56,6 +57,8 @@
   .memo textarea { flex:1; min-height:140px; border:1px solid var(--line); padding:0 12px; line-height:28px; background:repeating-linear-gradient(var(--panel) 0 27px, var(--line) 27px 28px); background-attachment:local; }
   .send { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
   .send button { font:inherit; font-weight:600; color:#fff; background:var(--plum); border:0; border-radius:6px; padding:7px 18px; margin-top:6px; cursor:pointer; white-space:nowrap; } .send button:disabled { opacity:.5; cursor:default; }
+  .write { display:inline-block; font-weight:600; color:#fff; background:var(--plum); border-radius:6px; padding:8px 16px; text-decoration:none; align-self:flex-start; }
+  .memo p { margin:0 0 10px; }
   .archive { margin-top:14px; } .archive h3 { display:flex; align-items:center; gap:8px; }
   .archive ol { list-style:none; margin:0; padding:0 0 0 6px; } .archive li { margin:8px 0; }
   .archive .bubble { font-size:14px; padding:8px 12px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
@@ -114,6 +117,7 @@ window.START = () => {
 
   const latestProgress = (c) => c.weekly.length ? `<ul>${c.weekly[0].groups.flatMap((g) => g.lines).map((l) => `<li>${esc(l.date ? l.date + ' ' : '')}${esc(l.text)}</li>`).join('')}</ul>` : '<span class="dim">이번 주 기재 없음</span>';
   const weeklyBox = (c) => `<section class="weekly"><h2>${CLOCK}주간 진행현황</h2>${c.weekly.length ? c.weekly.map((w) => `<div class="week"><h3>${esc(w.week)}</h3><div>${w.groups.map((g) => `<h4>${esc(g.title)}</h4><ul>${g.lines.map((l) => `<li><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`).join('')}</ul>`).join('')}</div></div>`).join('') : '<p class="dim">주간회고 시트에 기재된 내용이 없습니다.</p>'}</section>`;
+  if (window.claude) document.querySelector('.back')?.remove();
   const pageLink = (doc, page) => doc ? `<a href="#" data-doc="${doc}" data-page="${page}">자료 ${page}p 보기</a>` : '<span class="sub"> (노션 기타정보)</span>';
 
   const svg = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -132,35 +136,53 @@ window.START = () => {
   const LIST = svg('<path d="M13 5h8m-8 7h8m-8 7h8M3 17l2 2l4-4M3 7l2 2l4-4"/>');
   const NOTE = svg('<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM15 3v5a1 1 0 0 0 1 1h5"/>');
 
-  // 메모: 쓰는 중인 글은 브라우저에, 「등록」한 메모는 이 PC의 appliance/memos.js 에 저장된다 (scripts/memo-server.mjs)
-  const MEMO_API = 'http://127.0.0.1:5191/memo';
-  const key = (id) => `dw-appliance:${id}:memo`;
-  const load = (id) => { try { return localStorage.getItem(key(id)) || ''; } catch { return ''; } };
-  const store = (id, v) => { try { localStorage.setItem(key(id), v); } catch {} };
+  // 메모: 나만 보는 웹 페이지(Claude 아티팩트)에서 쓰면 그 페이지의 db 에 저장된다.
+  // 월요일 13시 예약 작업이 db 를 읽어 노션에 옮기고 appliance/memos.js 에 복사한다(공유본·PC 파일은 읽기 전용).
+  const canWrite = !D.shared && !!(window.claude && window.claude.use);
+  const load = (id) => { try { return localStorage.getItem(`dw-appliance:${id}:memo`) || ''; } catch { return ''; } };
+  const store = (id, v) => { try { localStorage.setItem(`dw-appliance:${id}:memo`, v); } catch {} };
   let memos = (D.shared ? D.memos : window.APPLIANCE_MEMOS) || [];
-  const writer = (c) => `<section class="panel memo"><h2>${NOTE}메모</h2><textarea data-id="${c.id}" aria-label="${esc(c.name)} 메모" placeholder="한두 줄로 적고 등록 (Enter)">${esc(load(c.id))}</textarea><div class="send"><div class="saved" aria-live="polite">등록하면 아래에 쌓이고, 월요일 13시에 노션 지시사항으로 옮깁니다.</div><button data-send="${c.id}">등록</button></div></section>`;
+  let col = null, dbNote = '저장소에 연결하는 중입니다…';
+  const READY_NOTE = '등록하면 아래에 쌓이고, 월요일 13시에 노션 지시사항으로 옮깁니다.';
+  const MAX = 200;
+  const writer = (c) => canWrite
+    ? `<section class="panel memo"><h2>${NOTE}메모</h2><textarea data-id="${c.id}" aria-label="${esc(c.name)} 메모" placeholder="한두 줄로 적고 등록 (Enter)">${esc(load(c.id))}</textarea><div class="send"><div class="saved" aria-live="polite">${esc(dbNote)}</div><button data-send="${c.id}"${col ? '' : ' disabled'}>등록</button></div></section>`
+    : `<section class="panel memo"><h2>${NOTE}메모</h2><p class="dim">메모는 나만 보는 웹 페이지에서 작성합니다. 월요일 13시에 노션 지시사항으로 옮기고 이 화면의 아카이브에도 반영됩니다.</p>${D.memoPage ? `<a class="write" href="${esc(D.memoPage)}" target="_blank" rel="noopener">메모 작성하기</a>` : ''}</section>`;
   const archiveList = (c) => {
     const mine = memos.filter((m) => m.cat === c.id);
-    return `<h3>${NOTE}메모 아카이브</h3>${mine.length ? `<ol>${mine.map((m) => `<li><div class="bubble"><b>${esc(m.date.slice(5).replace('-', '/'))}</b><span>${esc(m.text)}</span><small>${m.notion ? '노션 반영' : '월요일 반영 예정'}</small>${!m.notion && !D.shared ? `<button data-del="${m.id}">삭제</button>` : ''}</div></li>`).join('')}</ol>` : '<span class="dim">등록한 메모가 없습니다.</span>'}`;
+    return `<h3>${NOTE}메모 아카이브</h3>${mine.length ? `<ol>${mine.map((m) => `<li><div class="bubble"><b>${esc(String(m.date).slice(5).replace('-', '/'))}</b><span>${esc(m.text)}</span><small>${m.notion ? '노션 반영' : '월요일 반영 예정'}</small>${!m.notion && col ? `<button data-del="${esc(m.id)}">삭제</button>` : ''}</div></li>`).join('')}</ol>` : '<span class="dim">등록한 메모가 없습니다.</span>'}`;
   };
   const archive = (c) => `<section class="panel archive" id="archive">${archiveList(c)}</section>`;
+  const paintMemo = () => {
+    const a = document.getElementById('archive');
+    if (!current || !a) return;
+    a.innerHTML = archiveList(current);
+    const btn = root.querySelector('[data-send]');
+    if (btn) { btn.disabled = !col; btn.previousElementSibling.textContent = dbNote; }
+  };
 
-  async function memoCall(method, body) {
-    if (!window.APPLIANCE_MEMO_TOKEN) throw new Error('메모 저장 프로그램이 설치되지 않았습니다');
-    let res;
-    try { res = await fetch(MEMO_API, { method, headers: { 'Content-Type': 'application/json', 'X-Memo-Token': window.APPLIANCE_MEMO_TOKEN }, body: JSON.stringify(body) }); }
-    catch { throw new Error('메모 저장 프로그램이 꺼져 있습니다. 쓴 글은 남아 있습니다'); }
-    const out = await res.json();
-    if (!res.ok) throw new Error(out.error);
-    memos = out.memos;
-    if (current) document.getElementById('archive').innerHTML = archiveList(current);
-  }
+  if (canWrite) (async () => {
+    const db = await window.claude.use('db');
+    if (!db) { dbNote = '저장소를 열 수 없습니다. claude.ai 로그인을 확인해 주세요.'; paintMemo(); return; }
+    col = db.collection('memos');
+    dbNote = READY_NOTE;
+    col.onSnapshot((snap) => {
+      memos = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      paintMemo();
+    }, () => { col = null; dbNote = '저장소 연결이 끊겼습니다. 새로고침해 주세요.'; paintMemo(); });
+  })();
+
   async function sendMemo(id) {
     const box = root.querySelector(`textarea[data-id="${id}"]`), btn = root.querySelector(`[data-send="${id}"]`), msg = btn.previousElementSibling;
-    if (!box.value.trim() || btn.disabled) return;
+    const text = box.value.replace(/\s+/g, ' ').trim();
+    if (!col || !text || btn.disabled) return;
+    if (text.length > MAX) { msg.textContent = `${MAX}자까지 등록할 수 있습니다. 나눠서 등록해 주세요 (지금 ${text.length}자)`; return; }
     btn.disabled = true;
-    try { await memoCall('POST', { cat: id, text: box.value }); box.value = ''; store(id, ''); msg.textContent = '등록했습니다.'; }
-    catch (e) { msg.textContent = e.message; }
+    try {
+      const now = new Date();
+      await col.add({ cat: id, date: now.toLocaleDateString('sv-SE'), at: now.toISOString(), text, notion: null });
+      box.value = ''; store(id, ''); msg.textContent = '등록했습니다.';
+    } catch { msg.textContent = '저장하지 못했습니다. 쓴 글은 남아 있습니다.'; }
     btn.disabled = false;
   }
   document.addEventListener('input', (e) => { if (e.target.dataset.id) store(e.target.dataset.id, e.target.value); });
@@ -170,7 +192,11 @@ window.START = () => {
   document.addEventListener('click', (e) => {
     const send = e.target.closest('[data-send]'), del = e.target.closest('[data-del]');
     if (send) sendMemo(send.dataset.send);
-    if (del && confirm('이 메모를 삭제할까요?')) memoCall('DELETE', { id: del.dataset.del }).catch((err) => alert(err.message));
+    if (del && col) {
+      // 페이지 안에서는 확인창을 쓸 수 없어 두 번 눌러 삭제한다
+      if (del.dataset.sure) col.doc(del.dataset.del).delete().catch(() => { del.textContent = '삭제 실패'; });
+      else { del.dataset.sure = '1'; del.textContent = '한 번 더 누르면 삭제'; }
+    }
   });
 
   function overview() {
