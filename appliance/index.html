@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생활가전 신제품 브리핑</title>
+<style>
+  /* design-dashboard.html 과 같은 JMW 컬러 토큰 */
+  :root { --bg:#eeeef0; --panel:#ffffff; --tint:#f6f6f7; --ink:#2e1525; --mute:#66606a; --plum:#460a32; --mag:#8f2482; --line:#dedde1; --bad:#8c1238; --bad-bg:#fbd9df; }
+  * { box-sizing:border-box; }
+  html { scrollbar-color:#bbb8bf var(--bg); }
+  ::selection { background:#e9b3c3; color:var(--plum); }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif; font-size:14px; line-height:1.55; word-break:keep-all; overflow-wrap:break-word; font-variant-numeric:tabular-nums; }
+  .wrap { max-width:1200px; margin:0 auto; padding:20px 20px 64px; }
+  a { color:var(--plum); text-underline-offset:3px; }
+  :focus-visible { outline:2px solid var(--mag); outline-offset:2px; }
+  .ic { width:1.15em; height:1.15em; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .back { display:inline-flex; align-items:center; gap:6px; font-size:13px; text-decoration:none; } .back:hover { text-decoration:underline; }
+  h1 { font-size:24px; line-height:1.3; margin:8px 0 2px; color:var(--plum); }
+  h2 { font-size:18px; margin:30px 0 10px; color:var(--plum); }
+  .sub, .dim { color:var(--mute); } .sub { font-size:13px; }
+  .tabs { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:4px; background:var(--bg); padding:12px 0 0; margin-bottom:18px; border-bottom:2px solid var(--plum); }
+  .tabs button { font:inherit; font-weight:600; white-space:nowrap; color:var(--plum); background:var(--tint); border:1px solid #cbc8ce; border-bottom:0; border-radius:8px 8px 0 0; padding:9px 15px; cursor:pointer; }
+  .tabs button:hover { background:#e4e2e7; } .tabs button[aria-selected=true] { background:var(--plum); border-color:var(--plum); color:#fff; }
+  .tabs small { font-weight:400; margin-left:6px; opacity:.8; }
+  .lead { font-size:20px; font-weight:700; color:var(--plum); margin:0; line-height:1.4; text-wrap:balance; }
+  .rail { display:grid; grid-auto-flow:column; grid-auto-columns:238px; gap:12px; overflow-x:auto; padding:2px 2px 10px; scroll-snap-type:x proximity; }
+  .rail.few { grid-auto-columns:minmax(230px,360px); }
+  .card { scroll-snap-align:start; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+  .card img { width:100%; aspect-ratio:1; object-fit:contain; background:#fff; border-radius:6px; }
+  .card .maker { font-size:12px; color:var(--mute); } .card .model { font-size:17px; font-weight:700; line-height:1.3; }
+  .card .price { font-size:22px; font-weight:700; color:var(--plum); line-height:1.2; } .card .psub { font-size:12px; color:var(--mute); }
+  .card ul { margin:2px 0; padding-left:16px; font-size:13px; } .card li::marker { color:var(--mag); }
+  .flag { margin-top:auto; font-size:12px; font-weight:600; background:#eae8ec; color:var(--plum); border-radius:5px; padding:5px 8px; }
+  .flag.warn { background:var(--bad-bg); color:var(--bad); }
+  .card a { font-size:12px; }
+  textarea { width:100%; font:inherit; color:var(--ink); border-radius:8px; resize:vertical; caret-color:var(--mag); }
+  textarea::placeholder { color:var(--mute); }
+  .saved { font-size:12px; margin-top:6px; color:var(--mute); min-height:1.55em; }
+  .weekly { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:4px 22px 8px; margin-top:16px; }
+  .weekly h2 { display:flex; align-items:center; gap:8px; margin:14px 0 4px; }
+  .week { display:grid; grid-template-columns:130px minmax(0,1fr); gap:6px 18px; padding:12px 0; border-top:1px solid var(--line); }
+  .week h3 { margin:0; font-size:14px; color:#fff; background:var(--plum); border-radius:6px; padding:5px 10px; justify-self:start; align-self:start; white-space:nowrap; }
+  .week h4 { margin:2px 0 4px; font-size:15px; color:var(--plum); } .week ul { list-style:none; margin:0 0 6px; padding:0; }
+  .week li { display:grid; grid-template-columns:76px minmax(0,1fr); gap:10px; padding:5px 0; font-size:15px; } .week li b { color:var(--mag); }
+  .bubble ul { margin:2px 0 0; padding-left:16px; }
+  @media (max-width:760px) { .week { grid-template-columns:1fr; } .week li { grid-template-columns:1fr; gap:0; } }
+  .split { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:14px; margin-top:26px; align-items:stretch; }
+  .split h2 { margin:0 0 8px; display:flex; align-items:center; gap:8px; }
+  .split .panel { display:flex; flex-direction:column; }
+  .points { list-style:none; margin:0; padding:0 !important; } .points li { padding:10px 0; border-top:1px solid var(--line); margin:0 !important; font-size:15px; } .points li:first-child { border-top:0; }
+  .points a { font-size:12px; white-space:nowrap; margin-left:8px; }
+  .memo textarea { flex:1; min-height:240px; border:1px solid var(--line); padding:0 12px; line-height:28px; background:repeating-linear-gradient(var(--panel) 0 27px, var(--line) 27px 28px); background-attachment:local; }
+  .board { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:14px; }
+  .item { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; cursor:pointer; }
+  .item:hover { border-color:var(--mag); }
+  .item header { display:flex; align-items:center; gap:10px; }
+  .badge { display:grid; place-items:center; width:38px; height:38px; flex:none; border-radius:50%; background:var(--plum); color:#fff; font-size:18px; }
+  .item h3 { margin:0; font-size:17px; flex:1; } .item h3 button { font:inherit; color:var(--plum); background:none; border:0; padding:0; cursor:pointer; }
+  .chip { font-size:12px; font-weight:600; background:#eae8ec; color:var(--plum); border-radius:4px; padding:2px 8px; white-space:nowrap; } .chip.wait { background:#e6e5e8; color:var(--mute); }
+  .thumbs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; min-height:208px; align-content:center; }
+  .thumbs figure { margin:0; text-align:center; } .thumbs img { display:block; width:100%; aspect-ratio:1; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:8px; } .thumbs figcaption { font-size:11px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .thumbs .none { grid-column:1/-1; min-height:208px; display:grid; place-content:center; justify-items:center; gap:8px; color:var(--mute); border:1px dashed #bbb8bf; border-radius:8px; } .none .ic { font-size:40px; }
+  .say { display:flex; gap:8px; align-items:flex-start; } .say > .ic { font-size:18px; color:var(--plum); margin-top:8px; }
+  .bubble { position:relative; flex:1; min-width:0; background:var(--tint); border:1px solid var(--line); border-radius:10px; padding:7px 11px; font-size:13px; }
+  .bubble::before { content:""; position:absolute; left:-5px; top:12px; width:8px; height:8px; background:inherit; border:inherit; border-width:0 0 1px 1px; transform:rotate(45deg); }
+  .bubble b { display:block; font-size:11px; color:var(--mute); }
+  .item footer { margin-top:auto; font-size:12px; color:var(--mute); display:flex; justify-content:space-between; gap:8px; }
+  .checks { list-style:none; padding:0 !important; } .checks li { display:flex; gap:8px; align-items:flex-start; } .checks .ic { color:var(--bad); margin-top:3px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 18px; }
+  .panel h3 { font-size:15px; margin:0 0 6px; color:var(--plum); } .panel ul { margin:0; padding-left:18px; } .panel li { margin:4px 0; }
+  .tw { overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:4px 12px; margin-bottom:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; min-width:640px; }
+  th,td { border-bottom:1px solid var(--line); padding:9px 8px; text-align:left; vertical-align:top; } th { color:var(--mute); font-weight:600; } tr:last-child > td { border-bottom:0; }
+  h4 { margin:14px 0 6px; font-size:14px; }
+  .switch { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .switch button { font:inherit; font-weight:600; color:var(--plum); background:var(--tint); border:1px solid #cbc8ce; border-radius:6px; padding:8px 14px; cursor:pointer; text-align:left; }
+  .switch button[aria-pressed=true] { background:var(--plum); border-color:var(--plum); color:#fff; }
+  .page { margin:0 0 18px; scroll-margin-top:64px; } .page img { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#fff; border:1px solid var(--line); border-radius:8px; }
+  .page figcaption { display:flex; justify-content:space-between; gap:12px; font-size:12px; color:var(--mute); margin-bottom:4px; }
+  .empty { background:var(--panel); border:1px dashed #bbb8bf; border-radius:10px; padding:28px 22px; margin-bottom:6px; }
+  .empty b { display:block; color:var(--plum); font-size:16px; margin-bottom:4px; }
+  @media (max-width:760px) { .wrap { padding:14px 12px 40px; } .pair, .split { grid-template-columns:1fr; } .board { grid-template-columns:1fr; } .rail, .rail.few { grid-auto-columns:78%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>생활가전 신제품 브리핑</h1>
+  <div class="sub" id="sub"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <main id="root" role="tabpanel"></main>
+</div>
+<script>
+window.START = () => {
+  const D = window.APPLIANCE, root = document.getElementById('root'), tabs = document.getElementById('tabs'), sub = document.getElementById('sub');
+  if (!D) { root.innerHTML = '<div class="empty"><b>데이터를 읽지 못했습니다</b>appliance/status.js 파일이 있는지, 문법 오류가 없는지 확인해 주세요.</div>'; return; }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  sub.innerHTML = `${esc(D.week)} · ${esc(D.asOf)} 기준 · 원본 <a href="${D.notion}" target="_blank" rel="noopener">노션 아카이빙룸</a> · <a href="${D.sheet}" target="_blank" rel="noopener">주간회고 시트</a>${D.share ? ` · <a href="${esc(D.share)}" target="_blank" rel="noopener">온라인 공유 링크</a>` : ''}`;
+
+  const all = [{ id: 'all', name: '종합' }, ...D.categories];
+  tabs.innerHTML = all.map((c) => `<button role="tab" data-tab="${c.id}">${esc(c.name)}${c.candidates && c.candidates.length ? `<small>${c.candidates.length}</small>` : ''}</button>`).join('');
+
+  const latestProgress = (c) => c.weekly.length ? `<ul>${c.weekly[0].groups.flatMap((g) => g.lines).map((l) => `<li>${esc(l.date ? l.date + ' ' : '')}${esc(l.text)}</li>`).join('')}</ul>` : '<span class="dim">이번 주 기재 없음</span>';
+  const weeklyBox = (c) => `<section class="weekly"><h2>${CLOCK}주간 진행현황</h2>${c.weekly.length ? c.weekly.map((w) => `<div class="week"><h3>${esc(w.week)}</h3><div>${w.groups.map((g) => `<h4>${esc(g.title)}</h4><ul>${g.lines.map((l) => `<li><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`).join('')}</ul>`).join('')}</div></div>`).join('') : '<p class="dim">주간회고 시트에 기재된 내용이 없습니다.</p>'}</section>`;
+  const pageLink = (doc, page) => doc ? `<a href="#" data-doc="${doc}" data-page="${page}">자료 ${page}p 보기</a>` : '<span class="sub"> (노션 기타정보)</span>';
+
+  const svg = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ICONS = {
+    iron: '<path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/>',
+    heater: '<path d="M11 8c2-3-2-3 0-6m4.5 6c2-3-2-3 0-6M6 10h.01M6 14h.01M10 16v-4m4 4v-4m4 4v-4M20 6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3M5 20v2m14-2v2"/>',
+    evap: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/>',
+    ultra: '<path d="M7 16.3c2.2 0 4-1.83 4-4.05c0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+    heat: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0a5 5 0 0 1 1-3a1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+    bin: '<path d="M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    vacuum: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2m15.5-8a2.5 2.5 0 1 1 2 4H2m7.8-7.6A2 2 0 1 1 11 8H2"/>'
+  };
+  const CLOCK = svg('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>');
+  const WARN = svg('<path d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/>');
+  const PEN = svg('<path d="M13 21h8M15 5l4 4m2.174-2.188a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>');
+  const LIST = svg('<path d="M13 5h8m-8 7h8m-8 7h8M3 17l2 2l4-4M3 7l2 2l4-4"/>');
+  const NOTE = svg('<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM15 3v5a1 1 0 0 0 1 1h5"/>');
+
+  // 직접 쓰는 메모는 이 브라우저에 저장됩니다
+  const key = (id, kind) => `dw-appliance:${id}:${kind}`;
+  const load = (id, kind) => { try { return localStorage.getItem(key(id, kind)) || ''; } catch { return ''; } };
+  const writer = (c, kind, label, hint) => `<textarea data-id="${c.id}" data-kind="${kind}" aria-label="${esc(c.name)} ${label}" placeholder="${hint}">${esc(load(c.id, kind))}</textarea><div class="saved" aria-live="polite">입력하면 이 컴퓨터의 브라우저에 자동 저장됩니다.</div>`;
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t.dataset.kind) return;
+    const msg = t.nextElementSibling;
+    try { localStorage.setItem(key(t.dataset.id, t.dataset.kind), t.value); msg.textContent = `저장됨 ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`; }
+    catch { msg.textContent = '저장하지 못했습니다. 내용을 복사해 따로 보관해 주세요.'; }
+  });
+
+  function overview() {
+    const cards = D.categories.map((c) => {
+      const seen = new Set(), pics = c.candidates.filter((p) => !seen.has(p.img) && seen.add(p.img));
+      const thumbs = pics.length
+        ? pics.map((p) => `<figure><img src="${ASSET('img/' + p.img + '.jpg')}" alt="${esc(p.maker)} ${esc(p.model)}"><figcaption>${esc(pics.length === 1 ? c.name : p.model)}</figcaption></figure>`).join('')
+        : `<div class="none">${svg(ICONS[c.id] || '')}자료 대기 중</div>`;
+      return `<article class="item" data-tab="${c.id}">
+        <header><span class="badge">${svg(ICONS[c.id] || '')}</span><h3><button>${esc(c.name)}</button></h3><span class="chip${c.docs.length ? '' : ' wait'}">${esc(c.stage)}</span></header>
+        <div class="thumbs">${thumbs}</div>
+        <div class="say">${CLOCK}<div class="bubble"><b>진행현황${c.weekly.length ? ` · ${esc(c.weekly[0].week)}` : ''}</b>${latestProgress(c)}</div></div>
+        <footer><span>후보 ${c.candidates.length || '-'}${c.checks.length ? ` · 확인 필요 ${c.checks.length}` : ''}</span><span>${c.docs.length ? `최신 자료 ${esc(c.docs[0].date)}` : '자료 없음'}</span></footer>
+      </article>`;
+    }).join('');
+    const checks = D.categories.flatMap((c) => c.checks.map((t) => `<li>${WARN}<span><b>${esc(c.name)}</b> · ${esc(t)}</span></li>`));
+    const common = D.common.map((w) => `<li><b>${esc(w.week)}</b> ${w.lines.map(esc).join(' · ')}</li>`).join('');
+    return `<h2>품목별 한눈에</h2><div class="board">${cards}</div>
+      <h2>공통 업무</h2><div class="panel"><ul>${common}</ul></div>
+      <h2>확인 필요</h2><div class="panel">${checks.length ? `<ul class="checks">${checks.join('')}</ul>` : '없음'}</div>`;
+  }
+
+  function category(c) {
+    const notes = [...c.etc, ...c.checks];
+    const info = `<div class="panel" style="margin-top:14px"><h3>기타정보 · 확인 필요</h3>${notes.length ? `<ul>${notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '<span class="dim">기재된 내용이 없습니다.</span>'}</div>`;
+    if (!c.candidates.length && !c.docs.length) {
+      return `${weeklyBox(c)}<div class="empty" style="margin-top:16px"><b>${esc(c.name)} 자료 대기 중</b>노션 「${esc(c.name)}」 자료실에 날짜가 들어간 파일을 올리면, 다음 업데이트 때 후보제품 · 고려사항 · 자료 페이지가 이 탭에 채워집니다.</div>${info}`;
+    }
+    const cards = c.candidates.map((p) => `<article class="card">
+        <img src="${ASSET('img/' + p.img + '.jpg')}" alt="${esc(p.maker)} ${esc(p.model)}">
+        <div class="maker">${esc(p.maker)}</div><div class="model">${esc(p.model)}</div>
+        <div><div class="price">${esc(p.price)}</div><div class="psub">${esc(p.priceSub)}</div></div>
+        <ul>${p.specs.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+        <div class="flag${p.warn ? ' warn' : ''}">${esc(p.note)}</div>${pageLink(p.doc, p.page)}
+      </article>`).join('');
+    const points = `<div class="split">
+      <section class="panel"><h2>${LIST}고려사항</h2>${c.considerations.length
+        ? `<ul class="points">${c.considerations.map((o) => `<li>${esc(o.text)}${pageLink(o.doc, o.page)}</li>`).join('')}</ul>`
+        : '<span class="dim">자료에서 정리한 고려사항이 아직 없습니다.</span>'}</section>
+      <section class="panel memo"><h2>${NOTE}메모</h2>${writer(c, 'memo', '메모', '회의 중 메모를 적어 두세요')}</section></div>`;
+    const tables = c.docs.map((d) => [d, D.tables[d.id]]).filter((x) => x[1]).map(([d, t]) =>
+      `<h4>${esc(t.title)} <span class="dim">· ${esc(d.label)}</span></h4><div class="tw"><table><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+    return `<p class="lead">${esc(c.headline || c.name)}</p>
+      <h2>후보제품 ${c.candidates.length}종${c.candidates.length > 4 ? ' <span class="sub">· 좌우로 넘겨 보기</span>' : ''}</h2><div class="rail${c.candidates.length < 4 ? ' few' : ''}">${cards}</div>
+      ${weeklyBox(c)}${points}${info}
+      <h2>자료 핵심 내용</h2>${tables}
+      <h2>최신 자료 전체 보기</h2>
+      <div class="switch">${c.docs.map((d) => `<button data-show="${d.id}" aria-pressed="false">${esc(d.label)} · ${esc(d.date)} · ${d.pages}p</button>`).join('')}</div>
+      <div id="pages"></div>`;
+  }
+
+  let current = null;
+  function showDoc(id) {
+    const d = current.docs.find((x) => x.id === id);
+    root.querySelectorAll('[data-show]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === id));
+    document.getElementById('pages').innerHTML = Array.from({ length: d.pages }, (_, i) =>
+      `<figure class="page" id="p-${d.id}-${i + 1}"><figcaption><span>${esc(d.file)}</span><span>${i + 1} / ${d.pages}</span></figcaption><img loading="lazy" src="${ASSET('slides/' + d.dir + '/' + (i + 1) + '.jpg')}" alt="${esc(d.label)} ${i + 1}페이지"></figure>`).join('');
+  }
+  function show(id) {
+    const c = D.categories.find((x) => x.id === id);
+    current = c || null;
+    tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === (c ? id : 'all')));
+    root.innerHTML = c ? category(c) : overview();
+    if (c && c.docs.length) showDoc(c.docs[0].id);
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tab],[data-show],[data-doc]');
+    if (!t) return;
+    if (t.dataset.tab) { history.replaceState(null, '', '#' + KEY + '/' + t.dataset.tab); show(t.dataset.tab); window.scrollTo(0, 0); }
+    else if (t.dataset.show) showDoc(t.dataset.show);
+    else { e.preventDefault(); showDoc(t.dataset.doc); document.getElementById(`p-${t.dataset.doc}-${t.dataset.page}`).scrollIntoView(); }
+  });
+  window.addEventListener('hashchange', () => show(TAB()));
+  show(TAB() || 'all');
+};
+</script>
+<script>
+const [KEY] = location.hash.slice(1).split('/');
+const TAB = () => location.hash.slice(1).split('/')[1] || '';
+const URLS = {};
+const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+let ASSETS = {};
+const ASSET = (rel) => URLS[rel] || (URLS[rel] = URL.createObjectURL(new Blob([bytes(ASSETS[rel])], { type: 'image/jpeg' })));
+(async () => {
+  const root = document.getElementById('root');
+  root.textContent = '불러오는 중입니다…';
+  try {
+    const raw = bytes(KEY.replace(/-/g, '+').replace(/_/g, '/'));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const res = await fetch('data.bin', { cache: 'no-cache' });
+    if (!res.ok) throw new Error();
+    const buf = new Uint8Array(await res.arrayBuffer());
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+    const all = JSON.parse(new TextDecoder().decode(plain));
+    window.APPLIANCE = all.data; ASSETS = all.assets;
+    root.textContent = '';
+    window.START();
+  } catch {
+    root.textContent = '열 수 없습니다. 전달받은 링크를 # 뒤까지 빠짐없이 복사해 주세요.';
+  }
+})();
+</script>
+</body>
+</html>
