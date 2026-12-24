@@ -52,7 +52,16 @@
   .split .panel { display:flex; flex-direction:column; }
   .points { list-style:none; margin:0; padding:0 !important; } .points li { padding:10px 0; border-top:1px solid var(--line); margin:0 !important; font-size:15px; } .points li:first-child { border-top:0; }
   .points a { font-size:12px; white-space:nowrap; margin-left:8px; }
-  .memo textarea { flex:1; min-height:240px; border:1px solid var(--line); padding:0 12px; line-height:28px; background:repeating-linear-gradient(var(--panel) 0 27px, var(--line) 27px 28px); background-attachment:local; }
+  .split.solo { grid-template-columns:1fr; }
+  .memo textarea { flex:1; min-height:140px; border:1px solid var(--line); padding:0 12px; line-height:28px; background:repeating-linear-gradient(var(--panel) 0 27px, var(--line) 27px 28px); background-attachment:local; }
+  .send { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .send button { font:inherit; font-weight:600; color:#fff; background:var(--plum); border:0; border-radius:6px; padding:7px 18px; margin-top:6px; cursor:pointer; white-space:nowrap; } .send button:disabled { opacity:.5; cursor:default; }
+  .archive { margin-top:14px; } .archive h3 { display:flex; align-items:center; gap:8px; }
+  .archive ol { list-style:none; margin:0; padding:0 0 0 6px; } .archive li { margin:8px 0; }
+  .archive .bubble { font-size:14px; padding:8px 12px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+  .archive .bubble b { display:inline; font-size:13px; color:var(--mag); } .archive .bubble span { flex:1; min-width:200px; }
+  .archive small { font-size:11px; color:var(--mute); white-space:nowrap; }
+  .archive button { font:inherit; font-size:11px; color:var(--bad); background:none; border:0; padding:0; cursor:pointer; text-decoration:underline; }
   .board { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:14px; }
   .item { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; cursor:pointer; }
   .item:hover { border-color:var(--mag); }
@@ -123,16 +132,45 @@ window.START = () => {
   const LIST = svg('<path d="M13 5h8m-8 7h8m-8 7h8M3 17l2 2l4-4M3 7l2 2l4-4"/>');
   const NOTE = svg('<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM15 3v5a1 1 0 0 0 1 1h5"/>');
 
-  // 직접 쓰는 메모는 이 브라우저에 저장됩니다
-  const key = (id, kind) => `dw-appliance:${id}:${kind}`;
-  const load = (id, kind) => { try { return localStorage.getItem(key(id, kind)) || ''; } catch { return ''; } };
-  const writer = (c, kind, label, hint) => `<textarea data-id="${c.id}" data-kind="${kind}" aria-label="${esc(c.name)} ${label}" placeholder="${hint}">${esc(load(c.id, kind))}</textarea><div class="saved" aria-live="polite">입력하면 이 컴퓨터의 브라우저에 자동 저장됩니다.</div>`;
-  document.addEventListener('input', (e) => {
-    const t = e.target;
-    if (!t.dataset.kind) return;
-    const msg = t.nextElementSibling;
-    try { localStorage.setItem(key(t.dataset.id, t.dataset.kind), t.value); msg.textContent = `저장됨 ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`; }
-    catch { msg.textContent = '저장하지 못했습니다. 내용을 복사해 따로 보관해 주세요.'; }
+  // 메모: 쓰는 중인 글은 브라우저에, 「등록」한 메모는 이 PC의 appliance/memos.js 에 저장된다 (scripts/memo-server.mjs)
+  const MEMO_API = 'http://127.0.0.1:5191/memo';
+  const key = (id) => `dw-appliance:${id}:memo`;
+  const load = (id) => { try { return localStorage.getItem(key(id)) || ''; } catch { return ''; } };
+  const store = (id, v) => { try { localStorage.setItem(key(id), v); } catch {} };
+  let memos = (D.shared ? D.memos : window.APPLIANCE_MEMOS) || [];
+  const writer = (c) => `<section class="panel memo"><h2>${NOTE}메모</h2><textarea data-id="${c.id}" aria-label="${esc(c.name)} 메모" placeholder="한두 줄로 적고 등록 (Enter)">${esc(load(c.id))}</textarea><div class="send"><div class="saved" aria-live="polite">등록하면 아래에 쌓이고, 월요일 13시에 노션 지시사항으로 옮깁니다.</div><button data-send="${c.id}">등록</button></div></section>`;
+  const archiveList = (c) => {
+    const mine = memos.filter((m) => m.cat === c.id);
+    return `<h3>${NOTE}메모 아카이브</h3>${mine.length ? `<ol>${mine.map((m) => `<li><div class="bubble"><b>${esc(m.date.slice(5).replace('-', '/'))}</b><span>${esc(m.text)}</span><small>${m.notion ? '노션 반영' : '월요일 반영 예정'}</small>${!m.notion && !D.shared ? `<button data-del="${m.id}">삭제</button>` : ''}</div></li>`).join('')}</ol>` : '<span class="dim">등록한 메모가 없습니다.</span>'}`;
+  };
+  const archive = (c) => `<section class="panel archive" id="archive">${archiveList(c)}</section>`;
+
+  async function memoCall(method, body) {
+    if (!window.APPLIANCE_MEMO_TOKEN) throw new Error('메모 저장 프로그램이 설치되지 않았습니다');
+    let res;
+    try { res = await fetch(MEMO_API, { method, headers: { 'Content-Type': 'application/json', 'X-Memo-Token': window.APPLIANCE_MEMO_TOKEN }, body: JSON.stringify(body) }); }
+    catch { throw new Error('메모 저장 프로그램이 꺼져 있습니다. 쓴 글은 남아 있습니다'); }
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error);
+    memos = out.memos;
+    if (current) document.getElementById('archive').innerHTML = archiveList(current);
+  }
+  async function sendMemo(id) {
+    const box = root.querySelector(`textarea[data-id="${id}"]`), btn = root.querySelector(`[data-send="${id}"]`), msg = btn.previousElementSibling;
+    if (!box.value.trim() || btn.disabled) return;
+    btn.disabled = true;
+    try { await memoCall('POST', { cat: id, text: box.value }); box.value = ''; store(id, ''); msg.textContent = '등록했습니다.'; }
+    catch (e) { msg.textContent = e.message; }
+    btn.disabled = false;
+  }
+  document.addEventListener('input', (e) => { if (e.target.dataset.id) store(e.target.dataset.id, e.target.value); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.dataset.id) { e.preventDefault(); sendMemo(e.target.dataset.id); }
+  });
+  document.addEventListener('click', (e) => {
+    const send = e.target.closest('[data-send]'), del = e.target.closest('[data-del]');
+    if (send) sendMemo(send.dataset.send);
+    if (del && confirm('이 메모를 삭제할까요?')) memoCall('DELETE', { id: del.dataset.del }).catch((err) => alert(err.message));
   });
 
   function overview() {
@@ -159,7 +197,7 @@ window.START = () => {
     const notes = [...c.etc, ...c.checks];
     const info = `<div class="panel" style="margin-top:14px"><h3>기타정보 · 확인 필요</h3>${notes.length ? `<ul>${notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '<span class="dim">기재된 내용이 없습니다.</span>'}</div>`;
     if (!c.candidates.length && !c.docs.length) {
-      return `${weeklyBox(c)}<div class="empty" style="margin-top:16px"><b>${esc(c.name)} 자료 대기 중</b>노션 「${esc(c.name)}」 자료실에 날짜가 들어간 파일을 올리면, 다음 업데이트 때 후보제품 · 고려사항 · 자료 페이지가 이 탭에 채워집니다.</div>${info}`;
+      return `${weeklyBox(c)}<div class="empty" style="margin-top:16px"><b>${esc(c.name)} 자료 대기 중</b>노션 「${esc(c.name)}」 자료실에 날짜가 들어간 파일을 올리면, 다음 업데이트 때 후보제품 · 고려사항 · 자료 페이지가 이 탭에 채워집니다.</div>${D.shared ? '' : `<div class="split solo">${writer(c)}</div>`}${archive(c)}${info}`;
     }
     const cards = c.candidates.map((p) => `<article class="card">
         <img src="${ASSET('img/' + p.img + '.jpg')}" alt="${esc(p.maker)} ${esc(p.model)}">
@@ -168,11 +206,11 @@ window.START = () => {
         <ul>${p.specs.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
         <div class="flag${p.warn ? ' warn' : ''}">${esc(p.note)}</div>${pageLink(p.doc, p.page)}
       </article>`).join('');
-    const points = `<div class="split">
+    const points = `<div class="split${D.shared ? ' solo' : ''}">
       <section class="panel"><h2>${LIST}고려사항</h2>${c.considerations.length
         ? `<ul class="points">${c.considerations.map((o) => `<li>${esc(o.text)}${pageLink(o.doc, o.page)}</li>`).join('')}</ul>`
         : '<span class="dim">자료에서 정리한 고려사항이 아직 없습니다.</span>'}</section>
-      <section class="panel memo"><h2>${NOTE}메모</h2>${writer(c, 'memo', '메모', '회의 중 메모를 적어 두세요')}</section></div>`;
+      ${D.shared ? '' : writer(c)}</div>${archive(c)}`;
     const tables = c.docs.map((d) => [d, D.tables[d.id]]).filter((x) => x[1]).map(([d, t]) =>
       `<h4>${esc(t.title)} <span class="dim">· ${esc(d.label)}</span></h4><div class="tw"><table><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
     return `<p class="lead">${esc(c.headline || c.name)}</p>
