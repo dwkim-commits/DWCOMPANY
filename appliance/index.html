@@ -254,14 +254,14 @@ window.START = () => {
     const fob = top.candidates.map((p) => ({ name: p.model, v: Number((String(p.price).match(/^FOB \$([\d.]+)/) || [])[1]) })).filter((p) => p.v).sort((a, b) => a.v - b.v);
     const max = Math.max(...fob.map((p) => p.v));
     const counts = cats.map((c) => thisWeek(c).length), most = Math.max(1, ...counts);
-    const checks = cats.reduce((n, c) => n + c.checks.length, 0), waiting = memos.filter((m) => !m.notion).length;
+    const checks = cats.reduce((n, c) => n + c.checks.length, 0);
     return `<div class="dash">
       <section class="tile c4"><h3>자료 확보 품목</h3><svg class="gauge" viewBox="0 0 200 172" role="img" aria-label="${cats.length}개 품목 중 ${have}개 자료 확보">${ticks}<text x="100" y="107">${Math.round(ratio * 100)}%</text></svg><p class="note">${cats.length}개 품목 중 ${have}개에 검토 자료가 있습니다</p></section>
       <section class="tile c8"><h3>품목별 최근 진행현황</h3>${feed ? `<ul class="feed">${feed}</ul>` : '<span class="dim">최근 기재 없음</span>'}</section>
       <section class="tile c4"><h3>${esc(top.name)} 후보 FOB 비교</h3><ul class="bars">${fob.map((p, i) => `<li class="${i ? '' : 'best'}"><span>${esc(p.name)}</span><i><b style="width:${(p.v / max * 100).toFixed(0)}%"></b></i><span>$${p.v.toFixed(1)}</span></li>`).join('')}</ul></section>
       <section class="tile c5"><h3>품목별 최근 진행 건수</h3><div class="pills">${cats.map((c, i) => `<button data-tab="${c.id}" class="${counts[i] === most ? 'best' : ''}"><strong>${counts[i]}</strong><i><b style="height:${counts[i] / most * 100}%"></b></i>${esc(SHORT[c.id] || c.name)}</button>`).join('')}</div></section>
       <div class="c3 stack"><section class="tile"><h3>확인 필요</h3><div class="big">${checks}건</div><span class="dim">아래 목록에서 확인</span></section>
-        <section class="tile"><h3>등록 메모</h3><div class="big">${memos.length}건</div><span class="dim">노션 반영 대기 ${waiting}건</span></section></div>
+        <section class="tile" id="memotile">${memoTile()}</section></div>
     </div>
     <form class="search" id="find" role="search"><input id="q" type="search" placeholder="품목, 모델, 제조사, 진행 내용 검색" aria-label="브리핑 검색"><button aria-label="검색">${SEARCH}</button></form>
     <div id="found" aria-live="polite"></div>`;
@@ -292,7 +292,10 @@ window.START = () => {
     return `<h3>${NOTE}메모 아카이브</h3>${mine.length ? `<ol>${mine.map((m) => `<li><div class="bubble"><b>${esc(String(m.date).slice(5).replace('-', '/'))}</b><span>${esc(m.text)}</span><small>${m.notion ? '노션 반영' : '월요일 반영 예정'}</small>${!m.notion && col ? `<button data-del="${esc(m.id)}">삭제</button>` : ''}</div></li>`).join('')}</ol>` : '<span class="dim">등록한 메모가 없습니다.</span>'}`;
   };
   const archive = (c) => `<section class="panel archive" id="archive">${archiveList(c)}</section>`;
+  const memoTile = () => `<h3>등록 메모</h3><div class="big">${memos.length}건</div><span class="dim">노션 반영 대기 ${memos.filter((m) => !m.notion).length}건</span>`;
   const paintMemo = () => {
+    const tile = document.getElementById('memotile');
+    if (tile) tile.innerHTML = memoTile();
     const a = document.getElementById('archive');
     if (!current || !a) return;
     a.innerHTML = archiveList(current);
