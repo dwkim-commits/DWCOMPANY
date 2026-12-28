@@ -36,6 +36,10 @@
   .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
   .card { background:var(--panel); padding:14px; display:grid; grid-template-columns:112px minmax(0,1fr); grid-template-rows:1fr auto; gap:8px 12px; }
   .card img { width:112px; height:112px; object-fit:contain; background:#fff; }
+  .pic { position:relative; align-self:start; }
+  .stamp { position:absolute; right:-6px; bottom:-6px; width:54px; height:54px; border-radius:50%; display:grid; place-content:center; font-size:16px; font-weight:800; letter-spacing:.02em; color:#8f2482; background:rgba(255,255,255,.88); border:3px solid currentColor; box-shadow:inset 0 0 0 2px #fff, inset 0 0 0 3px currentColor; transform:rotate(-12deg); pointer-events:none; }
+  .thumbs .stamp { right:0; top:0; bottom:auto; width:46px; height:46px; font-size:14px; }
+  .card.picked { outline:2px solid #8f2482; }
   .card .info { min-width:0; }
   .card .maker { font-size:13px; color:var(--mute); } .card .model { font-size:17px; font-weight:700; line-height:1.3; }
   .card .price { font-size:20px; font-weight:700; color:var(--plum); line-height:1.3; margin-top:2px; } .card .psub { font-size:13px; color:var(--mute); }
@@ -358,11 +362,13 @@ window.START = () => {
     }
   });
 
+  const stamp = (p) => (p.stamp ? `<span class="stamp">${esc(p.stamp)}</span>` : '');
+
   function overview() {
     const cards = D.categories.map((c) => {
       const seen = new Set(), pics = c.candidates.filter((p) => !seen.has(p.img) && seen.add(p.img));
       const thumbs = pics.length
-        ? pics.map((p) => `<figure><img src="${ASSET('img/' + p.img + '.jpg')}" alt="${esc(p.maker)} ${esc(p.model)}"><figcaption>${esc(pics.length === 1 ? c.name : p.model)}</figcaption></figure>`).join('')
+        ? pics.map((p) => `<figure><span class="pic" style="display:block"><img src="${ASSET('img/' + p.img + '.jpg')}" alt="${esc(p.maker)} ${esc(p.model)}">${stamp(p)}</span><figcaption>${esc(pics.length === 1 ? c.name : p.model)}</figcaption></figure>`).join('')
         : `<div class="none">${svg(ICONS[c.id] || '')}자료 대기 중</div>`;
       return `<article class="item" data-tab="${c.id}">
         <header><span class="badge">${svg(ICONS[c.id] || '')}</span><h3><button>${esc(c.name)}</button></h3><span class="chip${c.docs.length || c.candidates.length ? '' : ' wait'}">${esc(c.stage)}</span></header>
@@ -385,8 +391,8 @@ window.START = () => {
     if (!c.candidates.length && !c.docs.length) {
       return `${weeklyBox(c)}<div class="empty" style="margin-top:16px"><b>${esc(c.name)} 자료 대기 중</b>노션 「${esc(c.name)}」 자료실에 날짜가 들어간 파일을 올리면, 다음 업데이트 때 후보제품 · 고려사항 · 자료 페이지가 이 탭에 채워집니다.</div>${D.shared ? '' : `<div class="split solo">${writer(c)}</div>`}${archive(c)}${info}`;
     }
-    const cards = c.candidates.map((p) => `<article class="card">
-        <img src="${ASSET('img/' + p.img + '.jpg')}" alt="${esc(p.maker)} ${esc(p.model)}">
+    const cards = c.candidates.map((p) => `<article class="card${p.stamp ? ' picked' : ''}">
+        <div class="pic"><img src="${ASSET('img/' + p.img + '.jpg')}" alt="${esc(p.maker)} ${esc(p.model)}">${stamp(p)}</div>
         <div class="info"><div class="maker">${esc(p.maker)}</div><div class="model">${esc(p.model)}</div>
           <div class="price">${esc(p.price)}</div><div class="psub">${esc(p.priceSub)}</div>
           <ul>${p.specs.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>
