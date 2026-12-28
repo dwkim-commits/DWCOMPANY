@@ -190,6 +190,11 @@
     .flag { padding:3px 10px; }
   }
   table { font-size:14px; } .page figcaption, .points a { font-size:13px; }
+  .stale { display:inline-block; font-style:normal; font-size:12.5px; font-weight:700; color:var(--accent-ink); background:var(--accent-soft); border-radius:99px; padding:2px 10px; white-space:nowrap; }
+  .bubble b .stale { margin-left:6px; } .weekly h2 .stale { margin-left:4px; }
+  .feed li > div { display:flex; flex-direction:column; align-items:flex-start; gap:4px; } .feed .stale { font-size:12px; padding:1px 7px; }
+  .feed li { grid-template-columns:150px 112px minmax(0,1fr); }
+  @media (max-width:760px) { .feed li { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -213,13 +218,29 @@ window.START = () => {
     copy.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>공유 링크 복사';
     document.getElementById('share').hidden = false;
     copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(D.share); done.textContent = '복사했습니다. 붙여넣어 보내세요.'; link.hidden = true; }
-      catch { link.value = D.share; link.hidden = false; link.select(); done.textContent = 'Ctrl+C 를 눌러 복사하세요.'; }
+      link.value = D.share;
+      let ok = false;
+      try { await navigator.clipboard.writeText(D.share); ok = true; }
+      catch {
+        // 비공개 페이지의 틀 안에서는 위 방식이 막힐 수 있어 선택 후 복사를 한 번 더 시도한다
+        link.hidden = false; link.select();
+        try { ok = document.execCommand('copy'); } catch {}
+      }
+      link.hidden = ok;
+      if (!ok) link.select();
+      done.textContent = ok ? 'GitHub 공유 링크를 복사했습니다. 붙여넣어 보내세요.' : 'Ctrl+C 를 눌러 복사하세요.';
     });
   }
 
-  const latestProgress = (c) => c.weekly.length ? `<ul>${c.weekly[0].groups.flatMap((g) => g.lines).map((l) => `<li>${esc(l.date ? l.date + ' ' : '')}${esc(l.text)}</li>`).join('')}</ul>` : '<span class="dim">이번 주 기재 없음</span>';
-  const weeklyBox = (c) => `<section class="weekly"><h2>${CLOCK}주간 진행현황</h2>${c.weekly.length ? c.weekly.map((w) => `<div class="week"><h3>${esc(w.week)}</h3><div>${w.groups.map((g) => `<h4>${esc(g.title)}</h4><ul>${g.lines.map((l) => `<li><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`).join('')}</ul>`).join('')}</div></div>`).join('') : '<p class="dim">주간회고 시트에 기재된 내용이 없습니다.</p>'}</section>`;
+  // 금주(월~일)에 기재가 없으면 가장 최근 주 내용을 보여 주고 그 사실을 표시한다
+  const md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
+  const monday = new Date(); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
+  const lastMonday = new Date(monday); lastMonday.setDate(lastMonday.getDate() - 7);
+  const latest = (c) => c.weekly.find((w) => w.groups.some((g) => g.lines.length));
+  const stale = (w) => { const start = w.week.split('~')[0].trim(); return start === md(monday) ? '' : `금주 내용 없음 · ${start === md(lastMonday) ? '전주' : '지난'} 내용`; };
+  const tag = (w) => (w && stale(w) ? `<em class="stale">${stale(w)}</em>` : '');
+  const latestProgress = (c) => latest(c) ? `<ul>${latest(c).groups.flatMap((g) => g.lines).map((l) => `<li>${esc(l.date ? l.date + ' ' : '')}${esc(l.text)}</li>`).join('')}</ul>` : '<span class="dim">기재된 내용 없음</span>';
+  const weeklyBox = (c) => `<section class="weekly"><h2>${CLOCK}주간 진행현황${tag(latest(c))}</h2>${c.weekly.length ? c.weekly.map((w) => `<div class="week"><h3>${esc(w.week)}</h3><div>${w.groups.map((g) => `<h4>${esc(g.title)}</h4><ul>${g.lines.map((l) => `<li><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`).join('')}</ul>`).join('')}</div></div>`).join('') : '<p class="dim">주간회고 시트에 기재된 내용이 없습니다.</p>'}</section>`;
   if (window.claude) document.querySelector('.back')?.remove();
   const pageLink = (doc, page) => doc ? `<a href="#" data-doc="${doc}" data-page="${page}">자료 ${page}p 보기</a>` : '<span class="sub"> (노션 기타정보)</span>';
 
@@ -245,9 +266,9 @@ window.START = () => {
   const SEARCH = svg('<circle cx="11" cy="11" r="8"/><path d="m21 21l-4.3-4.3"/>');
 
   // 홈 맨 아래: 검색 + 품목별 최근 진행현황 (status.js 값만 사용)
-  const thisWeek = (c) => (c.weekly.length ? c.weekly[0].groups.flatMap((g) => g.lines.map((l) => ({ ...l, date: l.date || c.weekly[0].week.replace(/ /g, '') }))) : []);
+  const recent = (c) => (latest(c) ? latest(c).groups.flatMap((g) => g.lines.map((l) => ({ ...l, date: l.date || latest(c).week.replace(/ /g, '') }))) : []);
   function bottom() {
-    const feed = D.categories.flatMap((c) => thisWeek(c).map((l) => `<li><button data-tab="${c.id}">${esc(c.name)}</button><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`)).join('');
+    const feed = D.categories.flatMap((c) => recent(c).map((l, i) => `<li><div><button data-tab="${c.id}">${esc(c.name)}</button>${i ? '' : tag(latest(c))}</div><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`)).join('');
     return `<form class="search" id="find" role="search"><input id="q" type="search" placeholder="품목, 모델, 제조사, 진행 내용 검색" aria-label="브리핑 검색"><button aria-label="검색">${SEARCH}</button></form>
     <div id="found" aria-live="polite"></div>
     <h2>품목별 최근 진행현황</h2><section class="tile">${feed ? `<ul class="feed">${feed}</ul>` : '<span class="dim">최근 기재 없음</span>'}</section>`;
@@ -333,7 +354,7 @@ window.START = () => {
       return `<article class="item" data-tab="${c.id}">
         <header><span class="badge">${svg(ICONS[c.id] || '')}</span><h3><button>${esc(c.name)}</button></h3><span class="chip${c.docs.length ? '' : ' wait'}">${esc(c.stage)}</span></header>
         <div class="thumbs">${thumbs}</div>
-        <div class="say">${CLOCK}<div class="bubble"><b>진행현황${c.weekly.length ? ` · ${esc(c.weekly[0].week)}` : ''}</b>${latestProgress(c)}</div></div>
+        <div class="say">${CLOCK}<div class="bubble"><b>진행현황${latest(c) ? ` · ${esc(latest(c).week)}` : ''}${tag(latest(c))}</b>${latestProgress(c)}</div></div>
         <footer><span>후보 ${c.candidates.length || '-'}${c.checks.length ? ` · 확인 필요 ${c.checks.length}` : ''}</span><span>${c.docs.length ? `최신 자료 ${esc(c.docs[0].date)}` : '자료 없음'}</span></footer>
       </article>`;
     }).join('');
