@@ -566,7 +566,7 @@ window.addEventListener('hashchange', () => {
     const db = await window.claude.use('db');
     if (!db) { dbNote = '저장소를 열 수 없습니다. claude.ai 로그인을 확인해 주세요.'; paintMemo(); return; }
     col = db.collection('memos');
-    dbNote = '등록하면 아래 아카이브에 쌓입니다.';
+    dbNote = '등록하면 아래에 쌓이고, 월요일 13시에 공유 링크에도 반영됩니다.';
     col.onSnapshot((snap) => {
       memos = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
       paintMemo();
