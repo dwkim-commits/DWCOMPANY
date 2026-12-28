@@ -233,16 +233,26 @@ window.START = () => {
     });
   }
 
-  // 금주(월~일)에 기재가 없으면 가장 최근 주 내용을 보여 주고 그 사실을 표시한다
-  const md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
-  const monday = new Date(); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
-  const lastMonday = new Date(monday); lastMonday.setDate(lastMonday.getDate() - 7);
-  const newest = (c) => c.weekly.find((w) => w.groups.some((g) => g.lines.length));
-  const stale = (w) => { const start = w.week.split('~')[0].trim(); return start === md(monday) ? '' : `금주 내용 없음 · ${start === md(lastMonday) ? '전주' : '지난'} 내용`; };
-  // pin: 금주 기재가 없고 가장 최근 주가 pin.until 인 동안만 pin.show 주를 대신 보여 준다
-  const latest = (c) => { const w = newest(c); return c.pin && w && stale(w) && w.week === c.pin.until ? c.weekly.find((x) => x.week === c.pin.show) || w : w; };
+  // 보고를 다음 월요일에 하므로 「금주」는 지난주(월~일)다. 그 뒤에 기재된 내용도 함께 보여 준다.
+  const reportWeek = new Date(); reportWeek.setHours(0, 0, 0, 0); reportWeek.setDate(reportWeek.getDate() - (reportWeek.getDay() + 6) % 7 - 7);
+  const priorWeek = new Date(reportWeek); priorWeek.setDate(priorWeek.getDate() - 7);
+  const startOf = (w) => {
+    const [m, d] = w.week.split('~')[0].trim().split('/').map(Number), x = new Date(reportWeek.getFullYear(), m - 1, d);
+    if (x - reportWeek > 180 * 864e5) x.setFullYear(x.getFullYear() - 1);
+    if (reportWeek - x > 180 * 864e5) x.setFullYear(x.getFullYear() + 1);
+    return x;
+  };
+  // 금주 기재가 없으면 가장 최근 주를 보여 준다. pin: 가장 최근 주가 pin.until 인 동안만 pin.show 주를 대신 보여 준다
+  const shown = (c) => {
+    const filled = c.weekly.filter((w) => w.groups.some((g) => g.lines.length)), current = filled.filter((w) => startOf(w) >= reportWeek);
+    if (current.length || !filled.length) return current;
+    const newest = filled[0];
+    return [c.pin && newest.week === c.pin.until ? filled.find((w) => w.week === c.pin.show) || newest : newest];
+  };
+  const latest = (c) => shown(c)[0];
+  const stale = (w) => (startOf(w) >= reportWeek ? '' : `금주 내용 없음 · ${startOf(w) >= priorWeek ? '전주' : '지난'} 내용`);
   const tag = (w) => (w && stale(w) ? `<em class="stale">${stale(w)}</em>` : '');
-  const latestProgress = (c) => latest(c) ? `<ul>${latest(c).groups.flatMap((g) => g.lines).map((l) => `<li>${esc(l.date ? l.date + ' ' : '')}${esc(l.text)}</li>`).join('')}</ul>` : '<span class="dim">기재된 내용 없음</span>';
+  const latestProgress = (c) => latest(c) ? `<ul>${shown(c).flatMap((w) => w.groups.flatMap((g) => g.lines)).map((l) => `<li>${esc(l.date ? l.date + ' ' : '')}${esc(l.text)}</li>`).join('')}</ul>` : '<span class="dim">기재된 내용 없음</span>';
   const weeklyBox = (c) => `<section class="weekly"><h2>${CLOCK}주간 진행현황${tag(latest(c))}</h2>${c.weekly.length ? c.weekly.map((w) => `<div class="week"><h3>${esc(w.week)}</h3><div>${w.groups.map((g) => `<h4>${esc(g.title)}</h4><ul>${g.lines.map((l) => `<li><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`).join('')}</ul>`).join('')}</div></div>`).join('') : '<p class="dim">주간회고 시트에 기재된 내용이 없습니다.</p>'}</section>`;
   if (window.claude) document.querySelector('.back')?.remove();
   const pageLink = (doc, page, src) => doc ? `<a href="#" data-doc="${doc}" data-page="${page}">자료 ${page}p 보기</a>` : `<span class="sub"> (${esc(src || '노션 기타정보')})</span>`;
@@ -269,7 +279,7 @@ window.START = () => {
   const SEARCH = svg('<circle cx="11" cy="11" r="8"/><path d="m21 21l-4.3-4.3"/>');
 
   // 홈 맨 아래: 검색 + 품목별 최근 진행현황 (status.js 값만 사용)
-  const recent = (c) => (latest(c) ? latest(c).groups.flatMap((g) => g.lines.map((l) => ({ ...l, date: l.date || latest(c).week.replace(/ /g, '') }))) : []);
+  const recent = (c) => shown(c).flatMap((w) => w.groups.flatMap((g) => g.lines.map((l) => ({ ...l, date: l.date || w.week.replace(/ /g, '') }))));
   function bottom() {
     const feed = D.categories.flatMap((c) => recent(c).map((l, i) => `<li><div><button data-tab="${c.id}">${esc(c.name)}</button>${i ? '' : tag(latest(c))}</div><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`)).join('');
     return `<form class="search" id="find" role="search"><input id="q" type="search" placeholder="품목, 모델, 제조사, 진행 내용 검색" aria-label="브리핑 검색"><button aria-label="검색">${SEARCH}</button></form>
@@ -357,7 +367,7 @@ window.START = () => {
       return `<article class="item" data-tab="${c.id}">
         <header><span class="badge">${svg(ICONS[c.id] || '')}</span><h3><button>${esc(c.name)}</button></h3><span class="chip${c.docs.length || c.candidates.length ? '' : ' wait'}">${esc(c.stage)}</span></header>
         <div class="thumbs">${thumbs}</div>
-        <div class="say">${CLOCK}<div class="bubble"><b>진행현황${latest(c) ? ` · ${esc(latest(c).week)}` : ''}${tag(latest(c))}</b>${latestProgress(c)}</div></div>
+        <div class="say">${CLOCK}<div class="bubble"><b>진행현황${latest(c) ? ` · ${esc(shown(c)[shown(c).length - 1].week)}` : ''}${tag(latest(c))}</b>${latestProgress(c)}</div></div>
         <footer><span>후보 ${c.candidates.length || '-'}${c.checks.length ? ` · 확인 필요 ${c.checks.length}` : ''}</span><span>${c.docs.length ? `최신 자료 ${esc(c.docs[0].date)}` : c.candidates.length ? '주간회고 시트 기준' : '자료 없음'}</span></footer>
       </article>`;
     }).join('');
@@ -387,8 +397,8 @@ window.START = () => {
         ? `<ul class="points">${c.considerations.map((o) => `<li>${esc(o.text)}${pageLink(o.doc, o.page, o.src)}</li>`).join('')}</ul>`
         : '<span class="dim">자료에서 정리한 고려사항이 아직 없습니다.</span>'}</section>
       ${D.shared ? '' : writer(c)}</div>${archive(c)}`;
-    const tables = c.docs.map((d) => [d, D.tables[d.id]]).filter((x) => x[1]).map(([d, t]) =>
-      `<h4>${esc(t.title)} <span class="dim">· ${esc(d.label)}</span></h4><div class="tw"><table><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+    const tables = c.docs.flatMap((d) => [].concat(D.tables[d.id] || []).map((t) => [d, t])).map(([d, t]) =>
+      `<h4>${esc(t.title)} <span class="dim">· ${esc(t.src || d.label)}</span></h4><div class="tw"><table><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
     return `<h2 class="lead">후보제품 ${c.candidates.length}종 <span class="sub">${esc(c.headline || c.name)}</span></h2><div class="cards">${cards}</div>
       ${weeklyBox(c)}${points}${info}
       ${c.docs.length ? `${tables ? `<h2>자료 핵심 내용</h2>${tables}` : ''}<h2>최신 자료 전체 보기</h2>
