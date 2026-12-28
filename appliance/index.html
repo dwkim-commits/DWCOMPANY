@@ -195,6 +195,7 @@
   .feed li > div { display:flex; flex-direction:column; align-items:flex-start; gap:4px; } .feed .stale { font-size:12px; padding:1px 7px; }
   .feed li { grid-template-columns:150px 112px minmax(0,1fr); }
   @media (max-width:760px) { .feed li { grid-template-columns:1fr; } }
+  .week li b:empty { display:none; } .week li b:empty + span { grid-column:1/-1; }
 </style>
 </head>
 <body>
@@ -236,13 +237,15 @@ window.START = () => {
   const md = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
   const monday = new Date(); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
   const lastMonday = new Date(monday); lastMonday.setDate(lastMonday.getDate() - 7);
-  const latest = (c) => c.weekly.find((w) => w.groups.some((g) => g.lines.length));
+  const newest = (c) => c.weekly.find((w) => w.groups.some((g) => g.lines.length));
   const stale = (w) => { const start = w.week.split('~')[0].trim(); return start === md(monday) ? '' : `금주 내용 없음 · ${start === md(lastMonday) ? '전주' : '지난'} 내용`; };
+  // pin: 금주 기재가 없고 가장 최근 주가 pin.until 인 동안만 pin.show 주를 대신 보여 준다
+  const latest = (c) => { const w = newest(c); return c.pin && w && stale(w) && w.week === c.pin.until ? c.weekly.find((x) => x.week === c.pin.show) || w : w; };
   const tag = (w) => (w && stale(w) ? `<em class="stale">${stale(w)}</em>` : '');
   const latestProgress = (c) => latest(c) ? `<ul>${latest(c).groups.flatMap((g) => g.lines).map((l) => `<li>${esc(l.date ? l.date + ' ' : '')}${esc(l.text)}</li>`).join('')}</ul>` : '<span class="dim">기재된 내용 없음</span>';
   const weeklyBox = (c) => `<section class="weekly"><h2>${CLOCK}주간 진행현황${tag(latest(c))}</h2>${c.weekly.length ? c.weekly.map((w) => `<div class="week"><h3>${esc(w.week)}</h3><div>${w.groups.map((g) => `<h4>${esc(g.title)}</h4><ul>${g.lines.map((l) => `<li><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`).join('')}</ul>`).join('')}</div></div>`).join('') : '<p class="dim">주간회고 시트에 기재된 내용이 없습니다.</p>'}</section>`;
   if (window.claude) document.querySelector('.back')?.remove();
-  const pageLink = (doc, page) => doc ? `<a href="#" data-doc="${doc}" data-page="${page}">자료 ${page}p 보기</a>` : '<span class="sub"> (노션 기타정보)</span>';
+  const pageLink = (doc, page, src) => doc ? `<a href="#" data-doc="${doc}" data-page="${page}">자료 ${page}p 보기</a>` : `<span class="sub"> (${esc(src || '노션 기타정보')})</span>`;
 
   const svg = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const ICONS = {
@@ -352,10 +355,10 @@ window.START = () => {
         ? pics.map((p) => `<figure><img src="${ASSET('img/' + p.img + '.jpg')}" alt="${esc(p.maker)} ${esc(p.model)}"><figcaption>${esc(pics.length === 1 ? c.name : p.model)}</figcaption></figure>`).join('')
         : `<div class="none">${svg(ICONS[c.id] || '')}자료 대기 중</div>`;
       return `<article class="item" data-tab="${c.id}">
-        <header><span class="badge">${svg(ICONS[c.id] || '')}</span><h3><button>${esc(c.name)}</button></h3><span class="chip${c.docs.length ? '' : ' wait'}">${esc(c.stage)}</span></header>
+        <header><span class="badge">${svg(ICONS[c.id] || '')}</span><h3><button>${esc(c.name)}</button></h3><span class="chip${c.docs.length || c.candidates.length ? '' : ' wait'}">${esc(c.stage)}</span></header>
         <div class="thumbs">${thumbs}</div>
         <div class="say">${CLOCK}<div class="bubble"><b>진행현황${latest(c) ? ` · ${esc(latest(c).week)}` : ''}${tag(latest(c))}</b>${latestProgress(c)}</div></div>
-        <footer><span>후보 ${c.candidates.length || '-'}${c.checks.length ? ` · 확인 필요 ${c.checks.length}` : ''}</span><span>${c.docs.length ? `최신 자료 ${esc(c.docs[0].date)}` : '자료 없음'}</span></footer>
+        <footer><span>후보 ${c.candidates.length || '-'}${c.checks.length ? ` · 확인 필요 ${c.checks.length}` : ''}</span><span>${c.docs.length ? `최신 자료 ${esc(c.docs[0].date)}` : c.candidates.length ? '주간회고 시트 기준' : '자료 없음'}</span></footer>
       </article>`;
     }).join('');
     const checks = D.categories.flatMap((c) => c.checks.map((t) => `<li>${WARN}<span><b>${esc(c.name)}</b> · ${esc(t)}</span></li>`));
@@ -377,21 +380,20 @@ window.START = () => {
         <div class="info"><div class="maker">${esc(p.maker)}</div><div class="model">${esc(p.model)}</div>
           <div class="price">${esc(p.price)}</div><div class="psub">${esc(p.priceSub)}</div>
           <ul>${p.specs.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>
-        <div class="foot"><div class="flag${p.warn ? ' warn' : ''}">${esc(p.note)}</div>${pageLink(p.doc, p.page)}</div>
+        <div class="foot"><div class="flag${p.warn ? ' warn' : ''}">${esc(p.note)}</div>${pageLink(p.doc, p.page, p.src)}</div>
       </article>`).join('');
     const points = `<div class="split${D.shared ? ' solo' : ''}">
       <section class="panel"><h2>${LIST}고려사항</h2>${c.considerations.length
-        ? `<ul class="points">${c.considerations.map((o) => `<li>${esc(o.text)}${pageLink(o.doc, o.page)}</li>`).join('')}</ul>`
+        ? `<ul class="points">${c.considerations.map((o) => `<li>${esc(o.text)}${pageLink(o.doc, o.page, o.src)}</li>`).join('')}</ul>`
         : '<span class="dim">자료에서 정리한 고려사항이 아직 없습니다.</span>'}</section>
       ${D.shared ? '' : writer(c)}</div>${archive(c)}`;
     const tables = c.docs.map((d) => [d, D.tables[d.id]]).filter((x) => x[1]).map(([d, t]) =>
       `<h4>${esc(t.title)} <span class="dim">· ${esc(d.label)}</span></h4><div class="tw"><table><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
     return `<h2 class="lead">후보제품 ${c.candidates.length}종 <span class="sub">${esc(c.headline || c.name)}</span></h2><div class="cards">${cards}</div>
       ${weeklyBox(c)}${points}${info}
-      <h2>자료 핵심 내용</h2>${tables}
-      <h2>최신 자료 전체 보기</h2>
+      ${c.docs.length ? `${tables ? `<h2>자료 핵심 내용</h2>${tables}` : ''}<h2>최신 자료 전체 보기</h2>
       <div class="switch">${c.docs.map((d) => `<button data-show="${d.id}" aria-pressed="false">${esc(d.label)} · ${esc(d.date)} · ${d.pages}p</button>`).join('')}</div>
-      <div id="pages"></div>`;
+      <div id="pages"></div>` : ''}`;
   }
 
   let current = null;
