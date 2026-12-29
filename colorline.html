@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>케어부스터·볼티 컬러·노즐 이력</title>
+<meta name="claude:search" content="케어부스터와 볼티의 컬러 변경, 노즐·어태치 추가 논의를 날짜·사람·부서별로 정리한 대시보드입니다. 원인과 결과, 현재 상태, 결정이 필요한 항목, 출처 간 불일치를 보여 줍니다.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f27;--mut:#636a77;--line:#e3e6eb;--acc:#1d4ed8;--accbg:#e8efff;--ok:#047857;--okbg:#e3f5ee;--warn:#a34f07;--warnbg:#fdf0e1}
+@media(prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e8ebf0;--mut:#9aa3b2;--line:#2c333f;--acc:#7aa2ff;--accbg:#22304f;--ok:#34d399;--okbg:#14342a;--warn:#fbbf24;--warnbg:#3a2e14}}
+:root[data-theme=light]{--bg:#f6f7f9;--card:#fff;--ink:#1b1f27;--mut:#636a77;--line:#e3e6eb;--acc:#1d4ed8;--accbg:#e8efff;--ok:#047857;--okbg:#e3f5ee;--warn:#a34f07;--warnbg:#fdf0e1}
+:root[data-theme=dark]{--bg:#12151b;--card:#1b2029;--ink:#e8ebf0;--mut:#9aa3b2;--line:#2c333f;--acc:#7aa2ff;--accbg:#22304f;--ok:#34d399;--okbg:#14342a;--warn:#fbbf24;--warnbg:#3a2e14}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+::selection{background:var(--accbg)}
+header{padding:18px 24px 0}h1{margin:0;font-size:20px;text-wrap:balance}.sub{color:var(--mut);font-size:12px;margin-top:2px}
+nav{display:flex;gap:4px;padding:14px 24px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;color:var(--mut);padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
+button:focus-visible,a:focus-visible,select:focus-visible,.tw:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+main{padding:20px 24px 60px;max-width:1100px}
+section[hidden]{display:none}
+h2{font-size:14px;margin:0 0 8px}h3{font-size:13px;margin:14px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}.two .card{margin:0;min-width:0}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}
+.two table,table.kv{min-width:0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);white-space:nowrap}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+table.kv th{width:64px}td:first-child b{white-space:nowrap}
+.tag{display:inline-block;font-style:normal;font-size:11px;padding:2px 7px;border-radius:4px;background:var(--accbg);color:var(--acc);white-space:nowrap;font-weight:600}
+.tag.w{background:var(--warnbg);color:var(--warn)}.tag.g{background:var(--okbg);color:var(--ok)}
+.note{color:var(--mut);font-size:12px;margin:8px 0 0}
+ul{margin:0;padding-left:18px}li{margin:4px 0}
+a{color:var(--acc);text-underline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:end}
+.filters label{font-size:12px;color:var(--mut);display:grid;gap:3px}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:130px}
+#count{font-size:12px;color:var(--mut);padding-bottom:7px}
+.ev{display:grid;grid-template-columns:92px 150px 1fr;gap:4px 14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}.ev[hidden]{display:none}
+.ev time{font-weight:700}.ev .who b{display:block}.ev .who span{color:var(--mut);font-size:12px}
+.ev p{margin:0}.ev .why{color:var(--mut);font-size:12px;margin-top:3px}.ev .tags{margin-bottom:3px;display:flex;gap:4px;flex-wrap:wrap}
+.flow{list-style:none;padding:0;margin:0}
+.flow li{position:relative;margin:0;padding:0 0 14px 22px}
+.flow li::before{content:"";position:absolute;left:3px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.flow li::after{content:"";position:absolute;left:7px;top:17px;bottom:1px;width:1px;background:var(--line)}
+.flow li:last-child{padding-bottom:0}.flow li:last-child::after{display:none}
+.flow li.open::before{background:var(--card);border:2px solid var(--warn)}
+.flow b{display:block}.flow span{color:var(--mut);font-size:12px}
+@media(max-width:700px){header,nav{padding-left:14px;padding-right:14px}main{padding:14px 14px 50px}.two{grid-template-columns:1fr}.ev{grid-template-columns:1fr}.ev .who b{display:inline;margin-right:6px}select{min-width:0}}
+</style>
+</head>
+<body>
+<header><h1>케어부스터 · 볼티 컬러·노즐 이력</h1><div class="sub">SDU3A01A(일반) · SDF4B1A(프리볼트, FV) · SDMF4A1A(볼티) | 기준일 2026-12-29 (자동 갱신되지 않음) | 노션·구글 챗·메일·주간회고 시트</div></header>
+<nav role="tablist" aria-label="구분">
+<button role="tab" data-t="color">컬러 변경</button><button role="tab" data-t="now">현황·결정</button><button role="tab" data-t="line">타임라인</button><button role="tab" data-t="flow">인과 흐름</button><button role="tab" data-t="people">사람·부서</button><button role="tab" data-t="src">출처·불일치</button>
+</nav>
+<main>
+
+<section id="p-color" role="tabpanel">
+<div class="two">
+<div class="card"><h2>케어부스터 PRO <span class="tag g">블랙으로 진행</span></h2><ul>
+<li>기준 색은 에어컬렉션 더 블랙 마스터 에디션(M8001A-B)입니다. FV·일반 모두 같은 색입니다.</li>
+<li>12/29 09:51 샘플사양서와 아트웍데이터가 이유나·천영범에게 전달됐습니다.</li>
+<li>모델명과 일부 사양은 "미확정이라 임시 적용"입니다. 실물 샘플의 중국 발송은 기록에서 확인하지 못했습니다.</li>
+</ul></div>
+<div class="card"><h2>볼티 <span class="tag w">색 지정 대기</span></h2><ul>
+<li>구매는 12/8에 단가 변동 없음, MOQ 약 3,000대를 회신했고 생산했던 색 이미지를 올렸습니다.</li>
+<li>디자인은 "요청하시는 컬러 우선"으로 작업하겠다고 했습니다.</li>
+<li>스레드는 그날 14:44 구매 이미지에서 끝납니다. 이후 세일즈가 색을 지정한 기록을 찾지 못했습니다.</li>
+</ul></div>
+</div>
+
+<div class="card"><h2>케어부스터: 세일즈 요청 → 답변 → 상태</h2><div class="tw" tabindex="0"><table><thead><tr><th>세일즈 요청</th><th>구매·디자인 답변</th><th>상태</th></tr></thead><tbody>
+<tr><td><b>12/10 디퓨저·3M 코드 추가 원가</b><br>이은화 15:18~15:27</td><td>천영범 "가격 문의해보고 알려드릴께요". 이 스레드에 직접 회신은 없고, 18:38 기획 요청에 빗살 $0.5·디퓨저 $1.5가 적혀 있음</td><td><span class="tag">다른 경로 전달 추정</span></td></tr>
+<tr><td><b>12/10 다크 컬러 제안·렌더링</b><br>이은화 18:38. 1안 카본 블랙, 2안 블로우셋 프로 그레이</td><td>12/17 5색 제안 → 12/23 세일즈가 에어컬렉션 색 선택 → 12/24 렌더링 → 12/29 사양서</td><td><span class="tag g">진행</span></td></tr>
+<tr><td><b>12/10 어태치 샘플</b></td><td>12/16 천영범 샘플 도착 공유</td><td><span class="tag g">완료</span></td></tr>
+<tr><td><b>12/10 생산 일정, 모델별 리드타임</b><br>FV·일반 선택의 기준</td><td>읽은 스레드에 답이 없음</td><td><span class="tag w">회신 기록 없음</span></td></tr>
+<tr><td><b>12/10 컬러 확정 후 예상 원가</b><br>12/24 "최종 원가 확인"</td><td>색은 정해졌고 원가 회신은 아직 없음</td><td><span class="tag w">회신 기록 없음</span></td></tr>
+<tr><td><b>12/10·12/24 후면 LED 시인성</b></td><td>답이 없음</td><td><span class="tag w">회신 기록 없음</span></td></tr>
+<tr><td><b>12/24 악세서리 MOQ 300개·단상자</b></td><td>챗·메일에서 답을 찾지 못함</td><td><span class="tag w">회신 기록 없음</span></td></tr>
+</tbody></table></div></div>
+
+<div class="card"><h2>케어부스터 컬러 대화 (원문 순서)</h2><ol class="flow">
+<li><b>12/10 18:38 · 이은화(세일즈)</b><span>"기존 B2C 제품(화이트/아이보리)과 가격·상품성을 명확히 차별화" 요청. 12월 말까지 정해지면 3~4월 입고 가능하다고 홍소록 부문장에게 보고</span></li>
+<li><b>12/11 09:25 · 천영범(구매)</b><span>약풍 풍속을 낮출 수 있다며 규격 선택 요청. 컬러와는 별도 줄기</span></li>
+<li><b>12/23 09:48 · 강보람(세일즈)</b><span>"에어 컬렉션 컬러가 가장 고급스럽고 지문이나 손때도 덜 보여" 같은 색 요청</span></li>
+<li><b>12/23 10:05 · 하지은(디자인)</b><span>FV·일반이 같은 색인지 확인 질문. 답 메시지는 스레드에 없고 12/24 렌더링은 두 모델 모두 블랙</span></li>
+<li><b>12/24 10:28 · 하지은</b><span>컬러칩이 1개뿐이라 실물 제품을 칩으로 사용. 뒤 커버(유백색)는 제조사에 조금 더 어둡게 요청 예정. 중국 전달 일정 확인 중</span></li>
+<li><b>12/24 10:30~10:57 · 강보람·하지은</b><span>에어컬렉션 샘플은 세일즈 보유. 12/28까지 전달 요청, 12/29 중국 발송 예정, 강보람 확인</span></li>
+<li><b>12/24 11:24 · 강보람 메일</b><span>렌더링 확인 완료. LED 시인성, 원가, 약풍, 악세서리 확인 요청</span></li>
+<li><b>12/29 09:51 · 하지은 메일</b><span>블랙 샘플사양서·아트웍 전달. 컬러 샘플은 메인바디 L/R 또는 라운드바디. 신규 로고는 SDU3A01A만 적용, SDF4B1A 금형 수정은 검토 중</span></li>
+</ol></div>
+
+<div class="card"><h2>볼티: 세일즈 요청 → 답변 → 상태</h2><div class="tw" tabindex="0"><table><thead><tr><th>요청·질문</th><th>답변</th><th>상태</th></tr></thead><tbody>
+<tr><td><b>12/7 추가 색상 검토 요청</b><br>정승아 메일. 웨이브 노즐이 어려워 컬러로 전환</td><td>12/8 10:03 김동욱 스레드 개설</td><td><span class="tag">검토 중</span></td></tr>
+<tr><td><b>MOQ·가격 변동</b><br>김동욱 10:10</td><td>천영범 10:19 "단가 변동은 없습니다. MOQ는 3K"</td><td><span class="tag g">답변</span></td></tr>
+<tr><td><b>그레이와 함께 생산해도 색별 3K인지</b><br>이은화 10:31</td><td>천영범 11:00 "일정부분 조정은 가능 할수도 있습니다" (확답 아님)</td><td><span class="tag w">확정 필요</span></td></tr>
+<tr><td><b>판매 계획, 확정안 여부</b></td><td>정승아 10:21: 월 약 1,300대, 추가 색으로 약 600대 추가 예상(기간 표기 없음). 이은화 10:30: 확정안이 아닌 사전 검토</td><td><span class="tag">답변</span></td></tr>
+<tr><td><b>렌더링 리소스</b></td><td>하지은 12:17: 세팅 완료, 요청 색 우선. 기존 컬러칩 색이면 칩 개발 없이 단축</td><td><span class="tag w">색 지정 대기</span></td></tr>
+<tr><td><b>기존 생산 색</b></td><td>천영범 14:44 이미지 공유. 화면으로는 아이보리 계열과 연보라 계열로 보임(관찰)</td><td><span class="tag w">선택 기록 없음</span></td></tr>
+</tbody></table></div>
+<p class="note">세일즈 참고 후보: 메탈 실버, 인디고, 밝은 계열(케어부스터·FV와 겹치지 않는 색). 블랙 제외. 희망 출시 2027년 3~4월.</p></div>
+<div class="card"><h2>구매팀 대화에서 확인한 범위</h2><ul>
+<li>컬러 관련 구매 답변은 프러덕트Div 스레드 두 곳에 있습니다.</li>
+<li>구매혁신 스페이스는 12/9 18:00 케어부스터 단가 $23.76→$22.76 보고가 마지막 관련 글입니다. 컬러 내용은 없습니다. 배경은 10/20 김진우 본부장의 공급가 협상 지시입니다.</li>
+<li>천영범 개인 대화의 최근 내용에는 12/21 FOB 안내(케어부스터 $22.76)가 있고 컬러 내용은 없습니다.</li>
+</ul></div>
+</section>
+
+<section id="p-now" role="tabpanel" hidden>
+<div class="two">
+<div class="card"><h2>케어부스터 · 케어부스터 PRO</h2><table class="kv"><tbody>
+<tr><th>컬러</th><td><span class="tag g">확정 진행</span> 에어컬렉션 컬러(12/23 챗, 12/24 메일의 렌더링 확인, 주간회고 "컬러 확정"). 1월 Sales 사전점검의 다른 2종 문구는 세일즈 확인 필요</td></tr>
+<tr><th>구성</th><td>빗살 어태치 + 3M 코드(FV) / 2M 코드(일반). 악세서리 3종은 별도 검토</td></tr>
+<tr><th>일정</th><td>출시 목표 2027년 4월. 12/29 09:51 샘플사양서·아트웍 전달. 실물 샘플의 중국 발송은 확인 안 됨</td></tr>
+</tbody></table></div>
+<div class="card"><h2>볼티</h2><table class="kv"><tbody>
+<tr><th>컬러</th><td><span class="tag">검토 중</span> 기존 그레이 외 추가 색상 검토. 12/8 기준 확정안이 아니라 사전 검토</td></tr>
+<tr><th>노즐</th><td><span class="tag w">확인 필요</span> 웨이브 노즐은 적용 불가. 2순위(잔머리 정돈) 노즐의 종결 기록 없음</td></tr>
+<tr><th>일정</th><td>희망 출시 2027년 3~4월. 디자인 시안은 3주 연속 "작업 예정, 우선순위 2위" (12/7~25). 렌더링 파일 등록 0건(12/29)</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="card"><h2>결정 필요</h2><div class="tw" tabindex="0"><table><thead><tr><th>항목</th><th>쟁점</th><th>결정·확인할 사람</th><th>다음 행동 (제안)</th></tr></thead><tbody>
+<tr><td><b>오늘 샘플 발송</b></td><td>사양서·아트웍은 12/29 09:51 전달. 실물 컬러 샘플의 중국 발송은 확인 안 됨</td><td>구매혁신 · 제품디자인</td><td>발송 여부 확인</td></tr>
+<tr><td><b>SDF4B1A 신규 로고</b></td><td>금형 음각이라 미적용. 금형 수정과 적용을 검토 중이며 일정 영향은 기록 없음</td><td>제품디자인 · 구매혁신</td><td>적용 여부와 일정 영향 확정</td></tr>
+<tr><td><b>사전점검 컬러 문구</b></td><td>"포레스트 블랙(최유력)·딥 드림 그레이 중 선정 건의"가 남아 있음</td><td>세일즈</td><td>12/23 선택 이전 문구인지 확인하고 정리</td></tr>
+<tr><td><b>PRO 모델명 2종</b></td><td>12/24 17:41 하지은 팀장 요청, 17:43 "다음 주 월요일(12/28)" 회신. 이후 전달 기록 확인 안 됨. 12/29 사양서에는 모델명이 임시 적용됨</td><td>김동욱</td><td>FV·일반 PRO 모델명 전달. 다른 경로로 보냈다면 종결</td></tr>
+<tr><td><b>원가 기준</b></td><td>12/24 표의 구성가는 FV US$23.76, 일반 US$23.26. FV 값의 산출 근거 확인 필요. 22.76은 2027년 5월 입고분부터라 4월 입고면 일반 PRO는 약 US$24.26일 수 있음(23.76+빗살 0.5, 계산값)</td><td>구매혁신</td><td>모델별·입고시점별 FOB 확정 요청</td></tr>
+<tr><td><b>후면 LED 시인성</b></td><td>12/10, 12/24 두 번 요청. 검토 결과 기록 없음</td><td>제품디자인 · 상품기획</td><td>어두운 컬러 샘플로 점등 확인</td></tr>
+<tr><td><b>FV 약풍</b></td><td>파워에어 1단 수준 요청. 일정 지연은 없다고 확인됐으나 목표 수치 없음</td><td>세일즈 · 구매혁신</td><td>목표 m/s와 측정 조건 확정</td></tr>
+<tr><td><b>악세서리</b></td><td>개별 MOQ 300개와 단상자 제작 확인 요청. 원가는 2번만 US$2.5이고 1·3번은 "확인필요"</td><td>구매혁신</td><td>MOQ·단상자·원가 회신 요청</td></tr>
+<tr><td><b>볼티 컬러 후보</b></td><td>후보(메탈 실버, 인디고, 밝은 계열, 블랙 제외)만 있고 시안 없음. MOQ 약 3,000대는 노션 확대안의 색상 추가 예상치(연 6,800대, 월평균 567대) 기준 약 5.3개월치(계산값)</td><td>세일즈 · 제품디자인</td><td>시안 착수일 확정, 3~4월 출시 가능 여부 판단</td></tr>
+<tr><td><b>볼티 2순위 노즐</b></td><td>12/7 메일은 "추가 옵션 구성 검토 예정", 12/8 챗은 어태치 추가 제외</td><td>세일즈 · 구매혁신</td><td>진행 또는 중단을 한 줄로 기록</td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="p-line" role="tabpanel" hidden>
+<div class="card">
+<div class="filters">
+<label>제품<select data-f="p"><option value="">전체</option><option>케어부스터</option><option>볼티</option></select></label>
+<label>주제<select data-f="k"><option value="">전체</option><option>컬러</option><option>노즐·어태치</option><option>원가·사양</option></select></label>
+<label>부서<select data-f="d"><option value="">전체</option></select></label>
+<label>사람<select data-f="w"><option value="">전체</option></select></label>
+<span id="count" role="status"></span>
+</div>
+<div id="events"></div>
+<p class="note">날짜는 메시지·메일 시각 기준입니다. 작성일을 알 수 없는 노션 문서는 "수정"으로 표시했습니다. 시각은 한국 시간입니다.</p>
+</div>
+</section>
+
+<section id="p-flow" role="tabpanel" hidden>
+<div class="two">
+<div class="card"><h2>케어부스터 PRO 컬러·구성</h2><ol class="flow">
+<li><b>프로 채널에 새 고가 품목이 필요</b><span>12/10 · 이은화. 2027 상반기 매출 공백, 목표 판매가 9.9만원, 신규 금형 없이</span></li>
+<li><b>기존 본체에 빗살 어태치·3M 코드를 더하는 안</b><span>12/10. 디퓨저 대신 빗살 선택, 어두운 컬러 시안 요청</span></li>
+<li><b>어태치 샘플 도착, 컬러 5종 제안</b><span>12/16 천영범 · 12/17 디자인. 12/18 에어컬렉션·파워에어 블랙 추가 검토</span></li>
+<li><b>렌더링·컬러칩·실물 비교 뒤 에어컬렉션 컬러 선택</b><span>12/23 · 강보람. 가장 고급스럽고 지문이 덜 남는다는 평가</span></li>
+<li><b>적용 렌더링, 사양서, 샘플 발송 준비</b><span>12/24 · 하지은. 컬러칩이 1개뿐이라 실물을 칩으로 사용</span></li>
+<li class="open"><b>발송·확정 확인</b><span>12/29 발송 예정. 사전점검의 다른 컬러안 정리가 남음</span></li>
+</ol>
+<h3>따로 흐르는 줄기</h3><ul>
+<li><b>약풍:</b> 12/11 천영범 "프로용 약풍 수준으로 낮출 수 있음" → 12/11 이은화 현장 확인 계획 → 12/24 세일즈가 현장 확인 뒤 파워에어 1단 수준 요청</li>
+<li><b>모델 운영:</b> 12/10에는 "3~4월 입고면 FV, 5월 이후면 일반"이었으나 12/24에는 2종을 함께 운영. 바뀐 이유는 기록에서 찾지 못함</li>
+</ul></div>
+<div class="card"><h2>볼티 컬러·노즐</h2><ol class="flow">
+<li><b>볼티가 핵심 매출 품목으로 성장</b><span>8월 출시 후 월 약 1,300대(정승아, 12/8 챗). 2027년 확대 필요</span></li>
+<li><b>먼저 노즐 추가를 검토</b><span>12/2 · 정승아 → 천영범. 1순위 웨이브 연출 노즐</span></li>
+<li><b>웨이브 노즐 구성이 어렵다는 회신</b><span>회신 원문은 확인하지 못했고 12/7 메일의 인용. 2순위 노즐은 추가 옵션으로 검토 예정</span></li>
+<li><b>컬러 추가로 방향 전환</b><span>12/7 · 정승아 → 김동욱. 12/8 호환 툴이 적고 금형비가 들어 컬러가 빠르다고 정리(이은화)</span></li>
+<li><b>가능 조건 확인</b><span>12/8 · 단가 변동 없음, MOQ 약 3,000대(조정 여지 있으나 확답 아님), 렌더링 세팅 완료</span></li>
+<li class="open"><b>시안 착수 대기</b><span>12/8 이후 색 지정 기록이 없음. 12/7~25 주간회고는 "우선순위 2위"</span></li>
+</ol></div>
+</div>
+</section>
+
+<section id="p-people" role="tabpanel" hidden>
+<div class="card"><h2>사람·부서별 역할과 남은 일</h2><div class="tw" tabindex="0"><table><thead><tr><th>부서</th><th>사람</th><th>한 일</th><th>남은 일</th></tr></thead><tbody>
+<tr><td><b>세일즈</b></td><td>강보람</td><td>PRO 페이지 관리, 에어컬렉션 컬러 선택 전달, 12/24 요청 5건 메일</td><td>에어컬렉션 실물 샘플 전달 확인(12/28 요청)</td></tr>
+<tr><td><b>세일즈</b></td><td>정승아</td><td>볼티 노즐·컬러 검토 요청, 노션 과제 담당</td><td>컬러 후보 확정, 판매 계획</td></tr>
+<tr><td><b>세일즈</b></td><td>이은화</td><td>PRO 기획·컬러 요청, 약풍 방향, 볼티 컬러 우선 정리</td><td>약풍 목표, PRO 컬러 확정</td></tr>
+<tr><td><b>상품기획</b></td><td>김동욱</td><td>볼티 컬러 스레드 개설, 디자인 과제 기획 담당</td><td>PRO 모델명 2종, LED·원가 항목 챙기기</td></tr>
+<tr><td><b>상품기획</b></td><td>박지영</td><td>케어부스터 디자인 과제의 기획 담당으로 등록</td><td>기록상 별도 요청 없음</td></tr>
+<tr><td><b>제품디자인</b></td><td>하지은</td><td>컬러 5종·렌더링, 사양서, 컬러 샘플 일정, 볼티 렌더링 세팅</td><td>12/29 샘플 발송, 뒤 커버(유백색) 색 확인, 볼티 시안</td></tr>
+<tr><td><b>구매혁신</b></td><td>천영범</td><td>FOB 인하 공유, 어태치 원가·샘플, 약풍 가능 여부, 볼티 MOQ·기존 컬러 자료</td><td>PRO 원가, 악세서리 MOQ·단상자, 배럴 금형 일정</td></tr>
+<tr><td><b>부문장</b></td><td>홍소록</td><td>이은화에게서 컬러 확정 기한(12월 말) 보고를 받음</td><td>기록상 별도 요청 없음</td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="p-src" role="tabpanel" hidden>
+<div class="card"><h2>서로 다른 기록</h2><div class="tw" tabindex="0"><table><thead><tr><th>주제</th><th>기록 A</th><th>기록 B</th><th>이 화면의 처리</th></tr></thead><tbody>
+<tr><td><b>PRO 컬러</b></td><td>에어컬렉션 컬러(12/23 챗, 12/24 메일), 시트 "컬러 확정"</td><td>사전점검: 포레스트 블랙(최유력)·딥 드림 그레이 중 선정 건의(12/28 수정, 작성 시점 불명)</td><td>확인 필요</td></tr>
+<tr><td><b>과제 시작일</b></td><td>노션 속성 2025-12-10</td><td>챗 최초 기획 요청 2026-12-10</td><td>연도 오기로 보고 2026 사용</td></tr>
+<tr><td><b>FV 원가</b></td><td>12/10 챗에서 FV 원가로 언급한 $20.2(구성 범위 불명. 본체가라면 빗살·3M 코드 포함 약 $21.2, 계산값)</td><td>12/24 표의 구성가 $23.76</td><td>FV 단가 확인 필요</td></tr>
+<tr><td><b>볼티 노즐</b></td><td>12/7 메일: 2순위 검토 예정</td><td>12/8 챗: 어태치 추가 제외. 노션 확대안(12/14 수정)은 "검토 요청"</td><td>공식 종결 없음</td></tr>
+</tbody></table></div></div>
+<div class="card"><h2>출처</h2><ul>
+<li><a href="https://app.notion.com/p/4406652cf23880fea4b4ffe8afc6423e" target="_blank" rel="noopener">노션: 케어부스터 PRO 프로젝트</a></li>
+<li><a href="https://app.notion.com/p/43a6652cf2388169bcedc9d6de85d063" target="_blank" rel="noopener">노션: 컬러 전환 SDU3A01A (디자인 과제)</a> · <a href="https://app.notion.com/p/43a6652cf23881cbb2b7f700dbdac9dc" target="_blank" rel="noopener">SDF4B1A</a></li>
+<li><a href="https://app.notion.com/p/32f6652cf23881f7aadef4e55afb717e" target="_blank" rel="noopener">노션: 자사몰 전용 프리볼티지 RFP (7/7 수정)</a> · <a href="https://app.notion.com/p/36c6652cf238809d857afabd1d4ae057" target="_blank" rel="noopener">5/26 FV 검토회의</a></li>
+<li><a href="https://app.notion.com/p/4446652cf238802ab6c5e24574bb2120" target="_blank" rel="noopener">노션: 12월 Sales 사전점검</a></li>
+<li><a href="https://app.notion.com/p/4406652cf2388019a0bdc89228b17602" target="_blank" rel="noopener">노션: 볼티 신규 색상 추가</a> · <a href="https://app.notion.com/p/42a6652cf23880f2b6f5ccc86f40badb" target="_blank" rel="noopener">27년 무신사 볼티 확대 운영 방향</a> · <a href="https://app.notion.com/p/43a6652cf2388132938ed1920d059ca4" target="_blank" rel="noopener">볼티 컬러 베리에이션 (디자인 과제)</a></li>
+<li>구글 챗: 프러덕트Div(<a href="https://chat.google.com/app/chat/AAQAWwp0eAg/topic/NCNj0ETR5OQ/message/HHQObVku9II" target="_blank" rel="noopener">PRO 기획 스레드</a>, 볼티 컬러 스레드), 구매혁신, 천영범·하지은 개인 대화</li>
+<li>메일: 12/29 09:51 "블랙컬러 샘플사양서 및 아트웍데이터 전달", 12/2 "볼티 추가 노즐 검토 요청", 12/7 "볼티 추가 색상 검토 요청", 12/24 11:24 "케어부스터 프로 및 액세서리 출시 관련 확인 요청"</li>
+<li>구글시트: 주간회고 "26년 12월" 탭 디자인 행</li>
+</ul>
+<h3>확인하지 못한 것</h3><ul>
+<li>12/24 렌더링 PPTX와 12/29 메일 첨부(winmail.dat)는 열지 못함</li>
+<li>하지은 개인 대화는 최근 화면만 확인</li>
+<li>챗 "노즐" 검색 결과는 12/15까지만 읽었고, 웨이브 노즐 불가 회신 원문은 챗·받은편지함 검색에서 찾지 못함</li>
+<li>챗 검색은 일부 검색어에서 과거 결과가 끊겨(케어부스터는 12/3까지) 그 이전 대화가 빠졌을 수 있음</li>
+<li>본인이 참여하지 않은 대화, 전화·대면 협의는 포함되지 않음</li>
+</ul></div>
+</section>
+</main>
+<script>
+// [날짜, 제품, 주제, 사람, 부서, 내용, 원인·결과]
+const C='케어부스터',V='볼티',L='컬러',N='노즐·어태치',S='원가·사양';
+const E=[
+['5/26',C,[N,S],'마케팅 회의','마케팅','FV 검토회의. 약한 바람 수요(반려동물·아기), 집중 노즐을 빼면 바람 세기가 크게 달라진다는 리뷰 공유','FV 변경점: 프리볼트, 360→350g, LED 개선'],
+['7/7 수정',C,[N,L],'자사몰 담당','세일즈','자사몰 전용 프리볼티지 RFP. 노즐 2종, 배럴 30/40mm, 디퓨저·거치대 등. 아이보리 단색은 호불호가 있어 화이트·블랙 검토','→ 컬러·악세서리 확장 요구가 문서로 남음'],
+['8/17',V,[S],'출시','세일즈','볼티 무신사 단독 출시','→ 8/24까지 851대 판매, 8/25 추가 발주 3,000대 요청'],
+['9/25',C,[N],'일본 MY WAY 미팅','해외','자석 탈착 노즐을 갖춘 FV 소개',''],
+['12/2',V,[N],'정승아','세일즈','천영범에게 추가 노즐 검토 요청 메일. 1순위는 웨이브 연출 노즐','원인: 2027년 매출 확대 → 이후 웨이브 구성이 어렵다는 회신'],
+['12/7',V,[L,N],'정승아','세일즈','김동욱에게 추가 색상 검토 요청 메일. 노션 과제 등록(우선순위 높음)','원인: 웨이브 노즐 구성 불가. 2순위 노즐은 별도 검토 예정'],
+['12/8',V,[L],'김동욱','상품기획','10:03 프러덕트Div에 볼티 컬러 변경 스레드 개설. 단가·MOQ, 판매 계획, 렌더링 여력 문의','→ 당일 세 부서가 회신'],
+['12/8',V,[L,S],'천영범','구매혁신','스프레이 컬러는 단가 변동 없음, MOQ 약 3,000대(조정 여지 있음, 확답 아님). 14:44 공장에서 생산했던 컬러 공유',''],
+['12/8',V,[L],'정승아','세일즈','월 약 1,300대 판매. 새 컬러로 약 600대 추가 판매 기대, 입고 즉시 무신사 판매 가능',''],
+['12/8',V,[L,N],'이은화','세일즈','확정안이 아닌 채널 전략 사전 검토. 호환 툴이 적고 신규 금형비가 있어 어태치는 빼고 컬러 다양화 우선','→ 노션에는 2순위 노즐이 "검토 요청"으로 남음'],
+['12/8',V,[L],'하지은','제품디자인','렌더링 세팅 완료, 원하는 컬러 요청. 기존 컬러칩을 쓰면 칩 개발 시간 절약',''],
+['12/9',C,[S],'천영범','구매혁신','FOB 23.76→22.76달러. 신규 발주부터 적용해 2027년 5월 입고분부터 반영','→ 월 약 6천대 기준 2027년 5~12월 약 4.8만 달러 절감(12/10 설명)'],
+['12/10',C,[N,S],'이은화','세일즈','15:18 디퓨저(호환 확인)와 3M 코드 추가 원가 문의. 대중 채널과 차별화하는 어태치 1종이면 충분','→ 18:38 정식 기획 요청으로 이어짐'],
+['12/10',C,[L,N,S],'이은화','세일즈','PRO 기획·컬러 제안 요청. FV 본체+빗살 어태치+3M 코드, 9.9만원, 어두운 컬러, 후면 LED 시인성 확인','원인: 프로 채널 새 품목 부재, 2027 상반기 매출 공백'],
+['12/10',C,[S],'이은화','세일즈','홍소록 부문장에게 보고: 12월 말까지 사양·컬러가 정해지면 3~4월 입고 가능','→ 컬러 확정 기한이 12월 말로 잡힘'],
+['12/11',C,[S],'천영범·이은화','구매혁신 / 세일즈','약풍을 현재 프로 약풍 수준으로 낮출 수 있음. 프로용은 더 낮아야 하며 현장 확인 후 결정. 원가·납기 영향 없음','→ 12/24 파워에어 1단 요청'],
+['12/16',C,[N],'천영범','구매혁신','FV 어태치 샘플 도착(디퓨저 2종, 롤러 배럴, 노즐)',''],
+['12/17',C,[L],'하지은','제품디자인','컬러 5종 제안: Deep dream gray, Night Sky, Forest Black, Namecard Purple, Amethyst','원인: 12/10 컬러 시안 요청'],
+['12/18',C,[L],'디자인','제품디자인','에어컬렉션 더 블랙 마스터에디션·파워에어 블랙 컬러 추가 검토 메모',''],
+['12/21',C,[S],'천영범','구매혁신','개인 대화로 FOB 22.76달러 확인',''],
+['12/21~25',C,[L],'하지은','제품디자인','주간회고: 컬러 확정, 사양서 작업, 차주 컬러 샘플 발송 예정',''],
+['12/21~25',V,[L],'하지은','제품디자인','주간회고: 컬러 시안 "작업 예정, 우선순위 2위" (12/7부터 3주 연속)','→ 시안·렌더링 등록 없음'],
+['12/23',C,[L],'강보람','세일즈','09:48 렌더링·칩·실물 비교 결과 에어컬렉션 컬러로 진행 요청. 고급스럽고 지문이 덜 남음','→ 10:05 하지은: FV·일반 동일 적용인지 확인, 다음 날 송부'],
+['12/24',C,[L],'하지은','제품디자인','에어컬렉션 블랙 적용 렌더링 첨부. 실물을 컬러칩으로 사용, 뒤 커버는 조금 더 어둡게 요청 예정. 12/28 사양서, 12/29 중국으로 샘플 발송 예정','→ 12/28까지 에어컬렉션 샘플 필요, 10:57 강보람 확인'],
+['12/24',C,[S,N,L],'강보람','세일즈','11:24 메일: LED 시인성, 원가, 동일 컬러, FV 약풍(파워에어 1단), 악세서리 MOQ 300개·단상자 확인 요청','→ 회신 기록 없음. 약풍 변경은 지연 없음만 확인'],
+['12/24',C,[S],'하지은·김동욱','제품디자인 / 상품기획','17:41 PRO 모델명 요청, 17:43 "다음 주 월요일" 회신','→ 스레드상 전달 기록 확인 안 됨'],
+['12/28 수정',C,[L],'프로팀','세일즈','1월 Sales 사전점검에 포레스트 블랙(최유력)·딥 드림 그레이 중 최종 선정 건의 문구','→ 12/23 선택과 다름, 확인 필요'],
+['12/29',C,[L,S],'하지은','제품디자인','09:51 블랙 샘플사양서·아트웍데이터를 이유나·천영범에게 메일 전달(기준: M8001A-B). 모델명·일부 사양은 임시 적용','→ 모델명 확정 필요, SDF4B1A 신규 로고는 검토 중']
+];
+const box=document.getElementById('events'),sel=[...document.querySelectorAll('[data-f]')];
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const rows=E.map(([d,p,k,w,dp,x,r])=>{
+  const row=el('div','ev'),who=el('div','who'),body=el('div'),tags=el('div','tags');
+  who.append(el('b','',w),el('span','',dp));
+  tags.append(el('i','tag'+(p===V?' g':''),p),...k.map(t=>el('i','tag',t)));
+  body.append(tags,el('p','',x));if(r)body.append(el('p','why',r));
+  row.append(el('time','',d),who,body);box.append(row);
+  return {row,p,k:k.join('|'),d:dp,w};
+});
+const names=v=>v.split(/·| \/ /);
+for(const s of sel){const f=s.dataset.f;if(f!=='d'&&f!=='w')continue;
+  [...new Set(rows.flatMap(r=>f==='w'?r.w.split('·'):r.d.split(' / ')))].filter(v=>f==='d'||!['마케팅 회의','자사몰 담당','출시','일본 MY WAY 미팅','디자인','프로팀'].includes(v)).sort((a,b)=>a.localeCompare(b,'ko')).forEach(v=>s.append(el('option','',v)))}
+function filter(){let n=0;for(const r of rows){
+  const ok=sel.every(s=>{const v=s.value,f=s.dataset.f;if(!v)return true;
+    if(f==='p')return r.p===v;if(f==='k')return r.k.includes(v);
+    return (f==='w'?r.w.split('·'):r.d.split(' / ')).includes(v)});
+  r.row.hidden=!ok;if(ok)n++}
+  document.getElementById('count').textContent=n?n+'건':'조건에 맞는 기록이 없습니다';}
+sel.forEach(s=>s.addEventListener('change',filter));filter();
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t){if(!tabs.some(b=>b.dataset.t===t))t='color';
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('[role=tabpanel]').forEach(p=>p.hidden=p.id!=='p-'+t)}
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
