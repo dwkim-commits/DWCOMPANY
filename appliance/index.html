@@ -5,7 +5,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>가전 신제품 브리핑</title>
+<title>생활가전 신제품 브리핑</title>
+<meta name="claude:search" content="생활가전 신제품 주간 브리핑 대시보드. 품목 탭별로 후보제품, 진행현황, 고려사항을 보고 메모를 남긴다.">
 <style>
   /* design-dashboard.html 과 같은 JMW 컬러 토큰 */
   :root { --bg:#eeeef0; --panel:#ffffff; --tint:#f6f6f7; --ink:#2e1525; --mute:#66606a; --plum:#460a32; --mag:#8f2482; --line:#dedde1; --bad:#8c1238; --bad-bg:#fbd9df; }
@@ -199,78 +200,19 @@
   .feed li { grid-template-columns:150px 112px minmax(0,1fr); }
   @media (max-width:760px) { .feed li { grid-template-columns:1fr; } }
   .week li b:empty { display:none; } .week li b:empty + span { grid-column:1/-1; }
-
-  [data-g=b] .week li span { white-space:pre-wrap; overflow-wrap:anywhere; }
-  [data-g=b] .thumbs { min-height:150px; } [data-g=b] .thumbs figure { width:100%; max-width:190px; } [data-g=b] .thumbs img { display:block; width:100%; aspect-ratio:1; object-fit:cover; }
-  [data-g=b] .thumbs .none { min-height:150px; }
-  [data-g=b] .bubble .more { display:block; color:var(--mute); font-size:13px; }
-  [data-g=b] .photo { max-width:340px; margin:0 0 4px; } [data-g=b] .photo img { display:block; width:100%; border-radius:22px; box-shadow:var(--lift); }
-  @media (min-width:761px) and (max-height:820px) { [data-g=b] .tabs { top:8px; gap:2px; max-height:calc(100vh - 16px); } [data-g=b] .tabs button, [data-g=b] .tabs button[aria-selected=true] { padding:6px 2px; gap:1px; } }
-
-  /* 상단 구분 탭 */
-  .wrap[hidden] { display:none; }
-  .groups { display:flex; width:fit-content; gap:4px; padding:5px; margin:0 0 16px; background:var(--panel); border-radius:99px; box-shadow:var(--lift-s); }
-  .groups button { font:inherit; font-weight:700; color:var(--mute); background:transparent; border:0; border-radius:99px; padding:9px 22px; cursor:pointer; }
-  .groups button:hover { background:var(--tint); }
-  .groups button[aria-pressed=true] { background:var(--accent-solid); color:#fff; }
 </style>
 </head>
 <body>
-<div class="wrap" data-g="a">
+<div class="wrap">
   <div class="tabs" role="tablist" aria-orientation="vertical" id="tabs"></div>
   <div class="main">
-  <div class="groups" role="group" aria-label="가전 구분">
-    <button type="button" data-group="a" aria-pressed="true">생활가전</button><button type="button" data-group="b" aria-pressed="false">이미용가전</button></div>
-  <div class="head"><div><h1>가전 신제품 진행현황</h1><div class="sub" id="sub"></div></div>
+  <div class="head"><div><h1>생활가전 신제품 진행현황</h1><div class="sub" id="sub"></div></div>
     <div class="tools"><div id="share" hidden><button type="button" id="copy"></button><input id="link" readonly hidden aria-label="공유 링크"><span class="sub" id="copied" aria-live="polite"></span></div></div></div>
-  <main id="root" role="tabpanel"></main>
-  </div>
-</div>
-<div class="wrap" data-g="b" hidden>
-  <div class="tabs" role="tablist" aria-orientation="vertical" id="tabs"></div>
-  <div class="main">
-  <div class="groups" role="group" aria-label="가전 구분">
-    <button type="button" data-group="a" aria-pressed="false">생활가전</button><button type="button" data-group="b" aria-pressed="true">이미용가전</button></div>
-  <div class="head"><div><h1>가전 신제품 진행현황</h1><div class="sub" id="sub"></div></div><div class="tools"></div></div>
   <main id="root" role="tabpanel"></main>
   </div>
 </div>
 <script>
 window.START = () => {
-// 주소의 # 뒤 이름으로 어느 탭인지 가린다 (품목 이름이 두 쪽에서 겹치지 않는다)
-const readHash = () => TAB();
-const writeHash = (h) => history.replaceState(null, '', '#' + KEY + '/' + h);
-const HOME_HASH = { a: 'all', b: 'beauty' }, last = { a: 'all', b: 'all' }, shows = {};
-const groupOf = (h) => (h === 'beauty' || (window.BEAUTY?.categories || []).some((c) => c.id === h) ? 'b' : 'a');
-const hashOf = (g) => (last[g] === 'all' ? HOME_HASH[g] : last[g]);
-const pick = (g) => {
-  document.querySelectorAll('.wrap[data-g]').forEach((w) => { w.hidden = w.dataset.g !== g; });
-  const share = document.getElementById('share'), tools = document.querySelector(`.wrap[data-g="${g}"] .tools`);
-  if (share && tools) tools.append(share);
-  document.title = g === 'b' ? '가전 신제품 브리핑 · 이미용가전' : '가전 신제품 브리핑 · 생활가전';
-};
-const first = readHash(), start = groupOf(first);
-if (first && first !== 'beauty') last[start] = first;
-const scoped = (g) => {
-  const el = document.querySelector(`.wrap[data-g="${g}"]`);
-  return { getElementById: (id) => el.querySelector(`[id="${id}"]`), querySelector: (s) => el.querySelector(s),
-    addEventListener: (...x) => el.addEventListener(...x), execCommand: (c) => document.execCommand(c) };
-};
-const navFor = (g) => ({
-  tab: () => last[g],
-  set: (id) => { last[g] = id; writeHash(hashOf(g)); },
-  listen: (show) => { shows[g] = show; }
-});
-document.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => {
-  pick(b.dataset.group); writeHash(hashOf(b.dataset.group)); window.scrollTo(0, 0);
-}));
-window.addEventListener('hashchange', () => {
-  const h = readHash(), g = groupOf(h);
-  last[g] = h && h !== 'beauty' ? h : 'all';
-  pick(g); shows[g]?.(last[g]);
-});
-((document, nav) => {
-(() => {
   const D = window.APPLIANCE, root = document.getElementById('root'), tabs = document.getElementById('tabs'), sub = document.getElementById('sub');
   if (!D) { root.innerHTML = '<div class="empty"><b>데이터를 읽지 못했습니다</b>appliance/status.js 파일이 있는지, 문법 오류가 없는지 확인해 주세요.</div>'; return; }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
@@ -487,170 +429,12 @@ window.addEventListener('hashchange', () => {
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-tab],[data-show],[data-doc]');
     if (!t) return;
-    if (t.dataset.tab) { nav.set(t.dataset.tab); show(t.dataset.tab); window.scrollTo(0, 0); }
+    if (t.dataset.tab) { history.replaceState(null, '', '#' + KEY + '/' + t.dataset.tab); show(t.dataset.tab); window.scrollTo(0, 0); }
     else if (t.dataset.show) showDoc(t.dataset.show);
     else { e.preventDefault(); showDoc(t.dataset.doc); document.getElementById(`p-${t.dataset.doc}-${t.dataset.page}`).scrollIntoView(); }
   });
-  nav.listen(show);
-  show(nav.tab());
-})();
-})(scoped('a'), navFor('a'));
-((document, nav) => {
-(() => {
-  const D = window.BEAUTY, root = document.getElementById('root'), tabs = document.getElementById('tabs'), sub = document.getElementById('sub');
-  if (!D) { root.innerHTML = '<div class="empty"><b>데이터를 읽지 못했습니다</b>beauty/status.js 파일이 있는지, 문법 오류가 없는지 확인해 주세요.</div>'; return; }
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-  sub.innerHTML = `${esc(D.week)} · ${esc(D.asOf)} 기준 · 원본 <a href="${D.sheet}" target="_blank" rel="noopener">주간회고 시트</a>`;
-  if (window.claude) document.querySelector('.back')?.remove();
-
-  // 보고를 다음 월요일에 하므로 「금주」는 지난주(월~일)다. 그 뒤에 기재된 내용도 함께 보여 준다.
-  const reportWeek = new Date(); reportWeek.setHours(0, 0, 0, 0); reportWeek.setDate(reportWeek.getDate() - (reportWeek.getDay() + 6) % 7 - 7);
-  const priorWeek = new Date(reportWeek); priorWeek.setDate(priorWeek.getDate() - 7);
-  const startOf = (w) => {
-    const [m, d] = w.week.split('~')[0].trim().split('/').map(Number), x = new Date(reportWeek.getFullYear(), m - 1, d);
-    if (x - reportWeek > 180 * 864e5) x.setFullYear(x.getFullYear() - 1);
-    if (reportWeek - x > 180 * 864e5) x.setFullYear(x.getFullYear() + 1);
-    return x;
-  };
-  // 금주 기재가 없으면 가장 최근 주를 보여 준다. pin: 가장 최근 주가 pin.until 인 동안만 pin.show 주를 대신 보여 준다
-  const shown = (c) => {
-    const filled = c.weekly.filter((w) => w.groups.some((g) => g.lines.length)), current = filled.filter((w) => startOf(w) >= reportWeek);
-    if (current.length || !filled.length) return current;
-    const newest = filled[0];
-    return [c.pin && newest.week === c.pin.until ? filled.find((w) => w.week === c.pin.show) || newest : newest];
-  };
-  const latest = (c) => shown(c)[0];
-  const stale = (w) => (startOf(w) >= reportWeek ? '' : `금주 내용 없음 · ${startOf(w) >= priorWeek ? '전주' : '지난'} 내용`);
-  const tag = (w) => (w && stale(w) ? `<em class="stale">${stale(w)}</em>` : '');
-  // 요약에서는 시트의 가지 표시(ㄴ, ->)를 떼고, 「▶」 결론이 있으면 마지막 결론을 맨 앞에 둔다
-  const linesOf = (c) => {
-    const all = shown(c).flatMap((w) => w.groups.flatMap((g) => g.lines.map((l, i) => ({ text: (i || g.title === '진행' ? '' : g.title + ' · ') + l.text.trim().replace(/^(ㄴ|-+>|=>|=|:|-)\s*/, ''), week: w.week }))));
-    const end = all.map((l) => l.text.startsWith('▶')).lastIndexOf(true);
-    return end > 0 ? [all[end], ...all.slice(0, end), ...all.slice(end + 1)] : all;
-  };
-  // 긴 셀은 홈에서 앞 몇 줄만 보여 주고 나머지는 품목 탭에서 본다
-  const rest = (n) => (n > 0 ? `<span class="more">외 ${n}줄은 품목 탭에서</span>` : '');
-  const svg = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const ICONS = Object.fromEntries(D.categories.map((c) => [c.id, c.icon]));
-  const CLOCK = svg('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>');
-  const NOTE = svg('<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM15 3v5a1 1 0 0 0 1 1h5"/>');
-  const WARN = svg('<path d="m21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4m0 4h.01"/>');
-  const SEARCH = svg('<circle cx="11" cy="11" r="8"/><path d="m21 21l-4.3-4.3"/>');
-  const HOME = '<path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/>';
-  const SHORT = { all: '홈', ...Object.fromEntries(D.categories.filter((c) => c.short).map((c) => [c.id, c.short])) };
-  tabs.innerHTML = [{ id: 'all', name: '종합' }, ...D.categories].map((c) => `<button role="tab" data-tab="${c.id}" title="${esc(c.name)}">${svg(c.id === 'all' ? HOME : ICONS[c.id] || '')}<span>${esc(SHORT[c.id] || c.name)}</span></button>`).join('');
-  const weeklyBox = (c) => `<section class="weekly"><h2>${CLOCK}주간 진행현황${tag(latest(c))}</h2>${c.weekly.length ? c.weekly.map((w) => `<div class="week"><h3>${esc(w.week)}</h3><div>${w.groups.map((g) => `<h4>${esc(g.title)}</h4><ul>${g.lines.map((l) => `<li><b>${esc(l.date || '')}</b><span>${esc(l.text)}</span></li>`).join('')}</ul>`).join('')}</div></div>`).join('') : '<p class="dim">주간회고 시트에 기재된 내용이 없습니다.</p>'}</section>`;
-
-  // 메모: 나만 보는 웹 페이지(Claude 아티팩트)에서 쓰면 그 페이지의 db 에 저장된다. 노션으로는 옮기지 않는다
-  const canWrite = !!(window.claude && window.claude.use);
-  const load = (id) => { try { return localStorage.getItem(`dw-beauty:${id}:memo`) || ''; } catch { return ''; } };
-  const store = (id, v) => { try { localStorage.setItem(`dw-beauty:${id}:memo`, v); } catch {} };
-  let memos = (window.APPLIANCE.shared ? window.APPLIANCE.memos : window.APPLIANCE_MEMOS) || [];
-  let col = null, dbNote = '저장소에 연결하는 중입니다…', current = null;
-  const MAX = 200;
-  const writer = (c) => canWrite
-    ? `<section class="panel memo"><h2>${NOTE}메모</h2><textarea data-id="${c.id}" aria-label="${esc(c.name)} 메모" placeholder="한두 줄로 적고 등록 (Enter)">${esc(load(c.id))}</textarea><div class="send"><div class="saved" aria-live="polite">${esc(dbNote)}</div><button data-send="${c.id}"${col ? '' : ' disabled'}>등록</button></div></section>`
-    : `<section class="panel memo"><h2>${NOTE}메모</h2><p class="dim">메모는 나만 보는 웹 페이지에서 작성합니다.</p>${D.memoPage ? `<a class="write" href="${esc(D.memoPage)}" target="_blank" rel="noopener">메모 작성하기</a>` : ''}</section>`;
-  const archiveList = (c) => {
-    const mine = memos.filter((m) => m.cat === c.id);
-    return `<h3>${NOTE}메모 아카이브</h3>${mine.length ? `<ol>${mine.map((m) => `<li><div class="bubble"><b>${esc(String(m.date).slice(5).replace('-', '/'))}</b><span>${esc(m.text)}</span>${col ? `<button data-del="${esc(m.id)}">삭제</button>` : ''}</div></li>`).join('')}</ol>` : '<span class="dim">등록한 메모가 없습니다.</span>'}`;
-  };
-  const paintMemo = () => {
-    const a = document.getElementById('archive');
-    if (!current || !a) return;
-    a.innerHTML = archiveList(current);
-    const btn = root.querySelector('[data-send]');
-    if (btn) { btn.disabled = !col; btn.previousElementSibling.textContent = dbNote; }
-  };
-  if (canWrite) (async () => {
-    const db = await window.claude.use('db');
-    if (!db) { dbNote = '저장소를 열 수 없습니다. claude.ai 로그인을 확인해 주세요.'; paintMemo(); return; }
-    col = db.collection('memos');
-    dbNote = '등록하면 아래에 쌓이고, 월요일 13시에 공유 링크에도 반영됩니다.';
-    col.onSnapshot((snap) => {
-      memos = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-      paintMemo();
-    }, () => { col = null; dbNote = '저장소 연결이 끊겼습니다. 새로고침해 주세요.'; paintMemo(); });
-  })();
-  async function sendMemo(id) {
-    const box = root.querySelector(`textarea[data-id="${id}"]`), btn = root.querySelector(`[data-send="${id}"]`), msg = btn.previousElementSibling;
-    const text = box.value.replace(/\s+/g, ' ').trim();
-    if (!col || !text || btn.disabled) return;
-    if (text.length > MAX) { msg.textContent = `${MAX}자까지 등록할 수 있습니다. 나눠서 등록해 주세요 (지금 ${text.length}자)`; return; }
-    btn.disabled = true;
-    try {
-      const now = new Date();
-      await col.add({ cat: id, date: now.toLocaleDateString('sv-SE'), at: now.toISOString(), text });
-      box.value = ''; store(id, ''); msg.textContent = '등록했습니다.';
-    } catch { msg.textContent = '저장하지 못했습니다. 쓴 글은 남아 있습니다.'; }
-    btn.disabled = false;
-  }
-  document.addEventListener('input', (e) => { if (e.target.dataset.id) store(e.target.dataset.id, e.target.value); });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.dataset.id) { e.preventDefault(); sendMemo(e.target.dataset.id); }
-  });
-  document.addEventListener('click', (e) => {
-    const send = e.target.closest('[data-send]'), del = e.target.closest('[data-del]');
-    if (send) sendMemo(send.dataset.send);
-    if (del && col) {
-      if (del.dataset.sure) col.doc(del.dataset.del).delete().catch(() => { del.textContent = '삭제 실패'; });
-      else { del.dataset.sure = '1'; del.textContent = '한 번 더 누르면 삭제'; }
-    }
-  });
-
-  const picture = (c) => (c.img ? `<img src="${ASSET('beauty/img/' + c.img + '.jpg')}" alt="${esc(c.name)} 렌더 이미지">` : '');
-  function overview() {
-    const cards = D.categories.map((c) => {
-      const lines = linesOf(c);
-      return `<article class="item" data-tab="${c.id}">
-        <header><span class="badge">${svg(ICONS[c.id] || '')}</span><h3><button>${esc(c.name)}</button></h3><span class="chip">${esc(c.stage)}</span></header>
-        <div class="thumbs">${c.img ? `<figure>${picture(c)}${c.caption ? `<figcaption>${esc(c.caption)}</figcaption>` : ''}</figure>` : `<div class="none">${svg(ICONS[c.id] || '')}이미지 없음</div>`}</div>
-        <div class="say">${CLOCK}<div class="bubble"><b>진행현황${latest(c) ? ` · ${esc(latest(c).week)}` : ''}${tag(latest(c))}</b>${lines.length ? `<ul>${lines.slice(0, 4).map((l) => `<li>${esc(l.text)}</li>`).join('')}</ul>${rest(lines.length - 4)}` : '<span class="dim">기재된 내용 없음</span>'}</div></div>
-        <footer><span>${esc(c.kind)}</span><span>${esc(c.model)}</span></footer>
-      </article>`;
-    }).join('');
-    const common = D.common.map((w) => `<div class="week"><h3>${esc(w.week)}</h3><div>${w.groups.map((g) => `<h4>${esc(g.title)}</h4><ul>${g.lines.map((l) => `<li><b></b><span>${esc(l.text)}</span></li>`).join('')}</ul>`).join('')}</div></div>`).join('');
-    const feed = D.categories.flatMap((c) => {
-      const lines = linesOf(c);
-      return lines.slice(0, 3).map((l, i) => `<li><div><button data-tab="${c.id}">${esc(c.name)}</button>${i ? '' : tag(latest(c))}</div><b>${esc(l.week.replace(/ /g, ''))}</b><span>${esc(l.text)}${i === 2 ? rest(lines.length - 3) : ''}</span></li>`);
-    }).join('');
-    const checks = D.checks.map((k) => `<li>${WARN}<span><b>${esc(D.categories.find((c) => c.id === k.cat).name)}</b> · ${esc(k.text)} <span class="dim">(${esc(k.week)})</span></span></li>`).join('');
-    return `<h2>품목별 한눈에</h2><div class="board">${cards}</div>
-      <h2>확인 필요</h2><div class="panel"><ul class="checks">${checks}</ul></div>
-      <h2>공통 업무</h2><section class="weekly">${common}</section>
-      <form class="search" id="find" role="search"><input id="q" type="search" placeholder="품목, 모델, 진행 내용 검색" aria-label="브리핑 검색"><button aria-label="검색">${SEARCH}</button></form>
-      <div id="found" aria-live="polite"></div>
-      <h2>품목별 최근 진행현황</h2><section class="tile">${feed ? `<ul class="feed">${feed}</ul>` : '<span class="dim">최근 기재 없음</span>'}</section>`;
-  }
-  const category = (c) => `<h2 class="lead">${esc(c.name)} <span class="sub">${esc([c.kind, c.model].filter(Boolean).join(' · '))}</span></h2>
-    ${c.img ? `<figure class="photo">${picture(c)}${c.caption ? `<figcaption class="sub">${esc(c.caption)}</figcaption>` : ''}</figure>` : ''}
-    ${weeklyBox(c)}${window.APPLIANCE.shared ? '' : `<div class="split solo">${writer(c)}</div>`}<section class="panel archive" id="archive">${archiveList(c)}</section>`;
-
-  document.addEventListener('submit', (e) => {
-    if (e.target.id !== 'find') return;
-    e.preventDefault();
-    const q = document.getElementById('q').value.trim().toLowerCase(), found = document.getElementById('found');
-    if (!q) { found.innerHTML = ''; return; }
-    const hits = D.categories.flatMap((c) => [c.name, c.model, ...c.weekly.flatMap((w) => w.groups.flatMap((g) => g.lines.map((l) => `${w.week} ${g.title === '진행' ? '' : g.title + ' · '}${l.text.trim()}`))), ...memos.filter((m) => m.cat === c.id).map((m) => m.text)]
-      .filter((t) => t && t.toLowerCase().includes(q)).map((t) => `<li><button data-tab="${c.id}">${esc(c.name)}</button><b></b><span>${esc(t)}</span></li>`));
-    found.innerHTML = `<section class="tile">${hits.length ? `<ul class="feed">${hits.join('')}</ul>` : '찾는 내용이 없습니다. 모델명이나 진행 내용으로 다시 검색해 보세요.'}</section>`;
-  });
-  function show(id) {
-    const c = D.categories.find((x) => x.id === id);
-    current = c || null;
-    tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === (c ? id : 'all')));
-    root.innerHTML = c ? category(c) : overview();
-  }
-  document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-tab]');
-    if (!t) return;
-    nav.set(t.dataset.tab); show(t.dataset.tab); window.scrollTo(0, 0);
-  });
-  nav.listen(show);
-  show(nav.tab());
-})();
-})(scoped('b'), navFor('b'));
-pick(start);
+  window.addEventListener('hashchange', () => show(TAB()));
+  show(TAB() || 'all');
 };
 </script>
 <script>
@@ -671,7 +455,7 @@ const ASSET = (rel) => URLS[rel] || (URLS[rel] = URL.createObjectURL(new Blob([b
     const buf = new Uint8Array(await res.arrayBuffer());
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
     const all = JSON.parse(new TextDecoder().decode(plain));
-    window.APPLIANCE = all.data; window.BEAUTY = all.beauty; ASSETS = all.assets;
+    window.APPLIANCE = all.data; ASSETS = all.assets;
     root.textContent = '';
     window.START();
   } catch {
